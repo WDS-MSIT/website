@@ -69,7 +69,8 @@ export const People: CollectionConfig = {
               hasMany: true,
               relationTo: 'departments',
               admin: {
-                description: 'Optional because leadership, staff, students and external members may not belong to a department.',
+                description:
+                  'Optional because leadership, staff, students and external members may not belong to a department.',
               },
             },
             {
@@ -89,7 +90,8 @@ export const People: CollectionConfig = {
               name: 'roles',
               type: 'array',
               admin: {
-                description: 'A person may hold several roles across departments, committees, societies or institute leadership.',
+                description:
+                  'A person may hold several roles across departments, committees, societies or institute leadership.',
               },
               fields: [
                 {
@@ -102,14 +104,16 @@ export const People: CollectionConfig = {
                   name: 'title',
                   type: 'text',
                   admin: {
-                    description: 'Examples: Associate Professor, Director, Convener or Student Coordinator.',
+                    description:
+                      'Examples: Associate Professor, Director, Convener or Student Coordinator.',
                   },
                 },
                 {
                   name: 'context',
                   type: 'text',
                   admin: {
-                    description: 'The committee, society, office, organisation or other context for this role.',
+                    description:
+                      'The committee, society, office, organisation or other context for this role.',
                   },
                 },
                 {
@@ -155,6 +159,33 @@ export const People: CollectionConfig = {
               type: 'textarea',
             },
             {
+              name: 'researchInterests',
+              type: 'array',
+              fields: [{ name: 'label', type: 'text', required: true }],
+            },
+            {
+              name: 'coursesTaught',
+              type: 'array',
+              fields: [{ name: 'label', type: 'text', required: true }],
+            },
+            {
+              name: 'profileMetrics',
+              type: 'array',
+              fields: [
+                { name: 'label', type: 'text', required: true },
+                { name: 'value', type: 'text', required: true },
+              ],
+            },
+            {
+              name: 'profileLinks',
+              type: 'array',
+              fields: [
+                { name: 'label', type: 'text', required: true },
+                { name: 'url', type: 'text', required: true },
+                { name: 'type', type: 'text' },
+              ],
+            },
+            {
               name: 'photo',
               type: 'relationship',
               relationTo: 'media',
@@ -178,7 +209,8 @@ export const People: CollectionConfig = {
               name: 'legacyProfileUrl',
               type: 'text',
               admin: {
-                description: 'Temporary source document until it is reviewed and migrated into Documents.',
+                description:
+                  'Temporary source document until it is reviewed and migrated into Documents.',
               },
             },
             {

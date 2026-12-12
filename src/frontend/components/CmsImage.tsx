@@ -9,7 +9,12 @@ export function CmsImage({
   className,
   legacyUrl,
   media,
+  ...loadingProps
 }: {
+  onError?: React.ReactEventHandler<HTMLImageElement>
+  decoding?: 'async' | 'auto' | 'sync'
+  fetchPriority?: 'high' | 'low' | 'auto'
+  loading?: 'eager' | 'lazy'
   alt: string
   className?: string
   legacyUrl?: null | string
@@ -24,6 +29,7 @@ export function CmsImage({
     <img
       alt={media && typeof media === 'object' ? media.alt || alt : alt}
       className={className}
+      {...loadingProps}
       src={src}
     />
   )

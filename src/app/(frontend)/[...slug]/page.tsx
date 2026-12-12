@@ -3,7 +3,14 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
 import { findPageBySlug } from '@/frontend/data/pages'
 import { findRedirectByPath } from '@/frontend/data/redirects'
+import { AcademicCalendarTemplate } from '@/frontend/templates/AcademicCalendarTemplate'
+import { BrochureTemplate } from '@/frontend/templates/BrochureTemplate'
 import { GenericPageTemplate } from '@/frontend/templates/GenericPageTemplate'
+import { PrivacyTemplate } from '@/frontend/templates/PrivacyTemplate'
+import { SyllabusTemplate } from '@/frontend/templates/SyllabusTemplate'
+import { TeamTemplate } from '@/frontend/templates/TeamTemplate'
+import { TermsTemplate } from '@/frontend/templates/TermsTemplate'
+import { TimetableTemplate } from '@/frontend/templates/TimetableTemplate'
 
 type GenericPageProps = {
   params: Promise<{
@@ -25,7 +32,11 @@ export async function generateMetadata({ params }: GenericPageProps): Promise<Me
     alternates: {
       canonical: `/${page.slug}`,
     },
-    description: page.summary || undefined,
+    description:
+      page.referencePresentation?.seoDescription ||
+      page.summary ||
+      page.referencePresentation?.subtitle ||
+      undefined,
     title: page.title,
   }
 }
@@ -42,5 +53,21 @@ export default async function GenericPage({ params }: GenericPageProps) {
     redirect(legacyRedirect.destinationPath)
   }
 
+  switch (page.slug) {
+    case 'academics/academic-calendar':
+      return <AcademicCalendarTemplate page={page} />
+    case 'academics/timetable':
+      return <TimetableTemplate page={page} />
+    case 'academics/syllabus':
+      return <SyllabusTemplate page={page} />
+    case 'admissions/information-brochure':
+      return <BrochureTemplate page={page} />
+    case 'privacy':
+      return <PrivacyTemplate page={page} />
+    case 'terms':
+      return <TermsTemplate page={page} />
+    case 'team':
+      return <TeamTemplate page={page} />
+  }
   return <GenericPageTemplate page={page} />
 }

@@ -1,30 +1,24 @@
-import Link from 'next/link'
-
+import { CollectionHero } from '@/frontend/components/CollectionHero'
+import { PersonCard } from '@/frontend/components/people/PersonCard'
 import type { Person } from '@/payload-types'
 
 export function PeopleCategoryTemplate({ heading, people }: { heading: string; people: Person[] }) {
   return (
-    <article className="people-category">
-      <header className="page-header">
-        <h1>{heading}</h1>
-      </header>
-      {people.length ? (
-        <ul className="record-list people-list">
-          {people.map((person) => (
-            <li key={person.id}>
-              <article className="person-summary">
-                <h2>
-                  <Link href={`/people/${person.slug}`}>{person.name}</Link>
-                </h2>
-                {person.primaryDesignation ? <p>{person.primaryDesignation}</p> : null}
-                {person.biography ? <p>{person.biography}</p> : null}
-              </article>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>No published people are currently available in this category.</p>
-      )}
+    <article className="min-h-screen bg-surface">
+      <CollectionHero parentHref="/people" parentLabel="People" title={heading} />
+      <section className="mx-auto max-w-[92rem] px-4 py-10 sm:px-6 sm:py-14">
+        {people.length ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {people.map((person) => (
+              <PersonCard key={person.id} person={person} />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center text-muted">
+            No published people are currently available in this category.
+          </p>
+        )}
+      </section>
     </article>
   )
 }

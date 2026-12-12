@@ -29,6 +29,58 @@ export const Committees: CollectionConfig = {
       required: true,
       unique: true,
     },
+    { name: 'category', type: 'text' },
+    { name: 'subtitle', type: 'textarea' },
+    { name: 'legacyHeroImageUrl', type: 'text' },
+    { name: 'heroImageAlt', type: 'text' },
+    {
+      name: 'metrics',
+      type: 'array',
+      fields: [
+        { name: 'value', type: 'text', required: true },
+        { name: 'label', type: 'text', required: true },
+      ],
+    },
+    {
+      name: 'referenceSections',
+      type: 'array',
+      fields: [
+        { name: 'heading', type: 'text', required: true },
+        { name: 'content', type: 'textarea', required: true },
+      ],
+    },
+    {
+      name: 'formDefinitions',
+      dbName: 'committeeForms',
+      type: 'array',
+      fields: [
+        { name: 'title', type: 'text', required: true },
+        {
+          name: 'fields',
+          dbName: 'committeeFormFields',
+          type: 'array',
+          fields: [
+            { name: 'label', type: 'text', required: true },
+            { name: 'inputType', type: 'text' },
+            { name: 'required', type: 'checkbox', defaultValue: false },
+            {
+              name: 'options',
+              dbName: 'committeeFieldOptions',
+              type: 'array',
+              fields: [{ name: 'label', type: 'text', required: true }],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: 'referenceProfile',
+      type: 'json',
+      admin: {
+        description:
+          'Complete imported reference page retained while its content is normalized into editable fields.',
+      },
+    },
     {
       name: 'members',
       type: 'array',
@@ -90,6 +142,13 @@ export const Committees: CollectionConfig = {
       name: 'legacyPath',
       type: 'text',
       index: true,
+    },
+    {
+      name: 'reviewStatus',
+      type: 'select',
+      defaultValue: 'unreviewed',
+      options: ['unreviewed', 'needs-confirmation', 'verified', 'rejected'],
+      required: true,
     },
   ],
   versions: {

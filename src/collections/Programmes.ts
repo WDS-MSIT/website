@@ -80,6 +80,30 @@ export const Programmes: CollectionConfig = {
               name: 'description',
               type: 'richText',
             },
+            {
+              name: 'cardDescription',
+              type: 'textarea',
+              admin: {
+                description: 'Short homepage and listing-card description.',
+              },
+            },
+            {
+              name: 'establishedYear',
+              type: 'number',
+              max: 2100,
+              min: 1900,
+            },
+            {
+              name: 'specializations',
+              type: 'array',
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  required: true,
+                },
+              ],
+            },
           ],
         },
         {

@@ -46,6 +46,40 @@ export const Updates: CollectionConfig = {
         description: 'Short listing and sharing summary. Do not duplicate the full body.',
       },
     },
+    { name: 'referenceLabel', type: 'text' },
+    { name: 'legacyThumbnailUrl', type: 'text' },
+    {
+      name: 'contentSections',
+      dbName: 'updateSections',
+      type: 'array',
+      fields: [
+        { name: 'heading', type: 'text', required: true },
+        { name: 'content', type: 'textarea' },
+        {
+          name: 'items',
+          dbName: 'updateSectionItems',
+          type: 'array',
+          fields: [{ name: 'text', type: 'textarea', required: true }],
+        },
+      ],
+    },
+    {
+      name: 'relatedLinks',
+      dbName: 'updateLinks',
+      type: 'array',
+      fields: [
+        { name: 'label', type: 'text', required: true },
+        { name: 'url', type: 'text', required: true },
+      ],
+    },
+    {
+      name: 'referenceProfile',
+      type: 'json',
+      admin: {
+        description:
+          'Complete imported reference article retained while its content is normalized into editable fields.',
+      },
+    },
     {
       name: 'body',
       type: 'richText',
@@ -72,7 +106,8 @@ export const Updates: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       admin: {
-        description: 'Allows deliberate homepage promotion; it is not inferred from legacy “new” markers.',
+        description:
+          'Allows deliberate homepage promotion; it is not inferred from legacy “new” markers.',
       },
     },
     {
@@ -102,6 +137,7 @@ export const Updates: CollectionConfig = {
           type: 'text',
           required: true,
         },
+        { name: 'size', type: 'text' },
       ],
     },
     {

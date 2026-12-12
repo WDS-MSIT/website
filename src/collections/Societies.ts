@@ -54,6 +54,118 @@ export const Societies: CollectionConfig = {
       },
     },
     {
+      name: 'directoryCategory',
+      type: 'text',
+      admin: {
+        description: 'Public filter label shown in the student societies directory.',
+      },
+    },
+    {
+      name: 'featuredInDirectory',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description: 'Show the Flagship badge and place this society first in the directory.',
+      },
+    },
+    { name: 'tagline', type: 'text' },
+    { name: 'shortName', type: 'text' },
+    { name: 'logoText', type: 'text' },
+    { name: 'logoSymbol', type: 'text' },
+    { name: 'departmentScope', type: 'text' },
+    { name: 'location', type: 'text' },
+    { name: 'officeRoom', type: 'text' },
+    { name: 'detailedAbout', type: 'textarea' },
+    { name: 'membership', type: 'text' },
+    { name: 'memberCountLabel', type: 'text' },
+    { name: 'mission', type: 'textarea' },
+    { name: 'vision', type: 'textarea' },
+    {
+      name: 'objectives',
+      type: 'array',
+      fields: [{ name: 'label', type: 'text', required: true }],
+    },
+    {
+      name: 'whatWeDo',
+      type: 'array',
+      fields: [
+        { name: 'title', type: 'text', required: true },
+        { name: 'description', type: 'textarea', required: true },
+        { name: 'icon', type: 'text' },
+      ],
+    },
+    {
+      name: 'programme',
+      type: 'group',
+      fields: [
+        {
+          name: 'upcoming',
+          type: 'group',
+          fields: [
+            { name: 'title', type: 'text' },
+            { name: 'date', type: 'text' },
+            { name: 'time', type: 'text' },
+            { name: 'location', type: 'text' },
+            { name: 'description', type: 'textarea' },
+          ],
+        },
+        {
+          name: 'past',
+          type: 'array',
+          fields: [
+            { name: 'title', type: 'text', required: true },
+            { name: 'date', type: 'text' },
+            { name: 'legacyImageUrl', type: 'text' },
+          ],
+        },
+      ],
+    },
+    ...(['achievements', 'projects', 'resources'] as const).map((name) => ({
+      name,
+      type: 'array' as const,
+      fields: [
+        { name: 'title', type: 'text' as const, required: true },
+        { name: 'description', type: 'textarea' as const, required: true },
+        { name: 'icon', type: 'text' as const },
+      ],
+    })),
+    {
+      name: 'coreTeam',
+      type: 'array',
+      fields: [
+        { name: 'name', type: 'text', required: true },
+        { name: 'legacyImageUrl', type: 'text' },
+      ],
+    },
+    { name: 'coreTeamCountLabel', type: 'text' },
+    {
+      name: 'faqs',
+      type: 'array',
+      fields: [
+        { name: 'question', type: 'text', required: true },
+        { name: 'answer', type: 'textarea', required: true },
+      ],
+    },
+    {
+      name: 'recruitment',
+      type: 'group',
+      fields: [
+        { name: 'isOpen', type: 'checkbox', defaultValue: false },
+        { name: 'badge', type: 'text' },
+        { name: 'title', type: 'text' },
+        { name: 'description', type: 'textarea' },
+        { name: 'url', type: 'text' },
+      ],
+    },
+    {
+      name: 'referenceProfile',
+      type: 'json',
+      admin: {
+        description:
+          'Complete imported reference profile retained until every section has a dedicated field.',
+      },
+    },
+    {
       name: 'description',
       type: 'richText',
       admin: {
@@ -101,6 +213,7 @@ export const Societies: CollectionConfig = {
           name: 'email',
           type: 'email',
         },
+        { name: 'legacyImageUrl', type: 'text' },
         {
           name: 'person',
           type: 'relationship',
@@ -145,6 +258,7 @@ export const Societies: CollectionConfig = {
           name: 'phone',
           type: 'text',
         },
+        { name: 'legacyImageUrl', type: 'text' },
       ],
     },
     {
@@ -223,6 +337,8 @@ export const Societies: CollectionConfig = {
       type: 'relationship',
       relationTo: 'media',
     },
+    { name: 'legacyLogoUrl', type: 'text' },
+    { name: 'legacyHeroImageUrl', type: 'text' },
     {
       name: 'gallery',
       type: 'array',
@@ -251,6 +367,8 @@ export const Societies: CollectionConfig = {
           type: 'text',
           required: true,
         },
+        { name: 'caption', type: 'text' },
+        { name: 'category', type: 'text' },
       ],
     },
     {

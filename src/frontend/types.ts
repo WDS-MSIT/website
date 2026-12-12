@@ -11,6 +11,7 @@ export type CmsLinkData = {
 
 export type HomepageUpdateSection = {
   heading: string
+  updateType: 'achievement' | 'news' | 'notice'
   updates: Update[]
   viewAllPath?: string | null
 }

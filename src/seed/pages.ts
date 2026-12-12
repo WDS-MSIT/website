@@ -3,6 +3,17 @@ import { readFile } from 'fs/promises'
 import path from 'path'
 import type { Payload } from 'payload'
 
+import { academicResourceSeeds } from '@/seed/academic-resources'
+import { privacyContent } from '@/seed/privacy-page'
+import { pagesData } from '@/seed/reference-data/pagesData'
+import {
+  brochureDataSeed,
+  feePortalDataSeed,
+  publicationsCatalogSeed,
+  teamPageSeed,
+  termsContent,
+} from '@/seed/reference-data/pageWidgets'
+import type { PageData } from '@/seed/reference-data/types'
 import type { Page } from '@/payload-types'
 
 type PageBlock = NonNullable<Page['content']>[number]
@@ -122,6 +133,52 @@ const sources: PageSource[] = [
     title: 'Attendance',
   },
 ]
+
+const prototypePages: Array<{ key: string; slug: string }> = [
+  { key: 'about', slug: 'about' },
+  { key: 'history', slug: 'about/history' },
+  { key: 'vision-mission', slug: 'about/vision-and-mission' },
+  { key: 'contact', slug: 'contact' },
+  { key: 'academic-calendar', slug: 'academics/academic-calendar' },
+  { key: 'brochure', slug: 'admissions/information-brochure' },
+  { key: 'internship-cell', slug: 'placements/internship-cell' },
+  { key: 'online-fee', slug: 'students/online-fee' },
+  { key: 'research', slug: 'research' },
+  { key: 'timetable', slug: 'academics/timetable' },
+  { key: 'attendance', slug: 'students/attendance' },
+  { key: 'newsletters-magazines', slug: 'publications/magazines' },
+  { key: 'alumni-network', slug: 'alumni' },
+  { key: 'iic', slug: 'innovation/iic' },
+  { key: 'mandatory-disclosures', slug: 'about/mandatory-disclosures' },
+  { key: 'scholarships', slug: 'students/scholarships' },
+  { key: 'smes', slug: 'about/smes' },
+  { key: 'privacy', slug: 'privacy' },
+  { key: 'terms', slug: 'terms' },
+]
+
+const legalPrototypePages: Record<
+  string,
+  PageData & { richBlocks: PageBlock[] }
+> = {
+  privacy: {
+    category: 'Legal',
+    richBlocks: privacyContent,
+    seo_description:
+      'Maharaja Surajmal Institute of Technology is committed to protecting the personal data of our students, faculty, and website visitors.',
+    subtitle:
+      'Maharaja Surajmal Institute of Technology is committed to protecting the personal data of our students, faculty, and website visitors.',
+    title: 'Privacy and Data Protection',
+  },
+  terms: {
+    category: 'Legal',
+    richBlocks: termsContent,
+    seo_description:
+      'Review the terms and conditions for using the Maharaja Surajmal Institute of Technology (MSIT) official website and digital services.',
+    subtitle:
+      'Review the terms and conditions for using the Maharaja Surajmal Institute of Technology (MSIT) official website and digital services.',
+    title: 'Terms and Conditions',
+  },
+}
 
 const normalizeText = (value: string): string =>
   value
@@ -447,4 +504,217 @@ export const seedPages = async (payload: Payload): Promise<void> => {
   payload.logger.info(
     `Seeded ${createdPages} page drafts; left ${skippedPages} existing pages unchanged`,
   )
+
+  const currentPages = await payload.find({
+    collection: 'pages',
+    draft: true,
+    limit: 0,
+    overrideAccess: true,
+    pagination: false,
+  })
+  const currentBySlug = new Map(currentPages.docs.map((page) => [page.slug, page]))
+  for (const [slug, seed] of Object.entries(academicResourceSeeds)) {
+    const page = currentBySlug.get(slug)
+    if (!page) continue
+    const presentation = page.referencePresentation || {}
+    const profile = presentation.sourceProfile
+    const provenance =
+      profile && typeof profile === 'object' && !Array.isArray(profile) ? profile : {}
+    if (provenance.academicResourceSource === seed.source) continue
+
+    const existingBlocks = presentation.content || []
+    const additions = (seed.content || []).filter(
+      (block) =>
+        block.blockType === 'document-list' &&
+        !existingBlocks.some(
+          (existing) =>
+            existing.blockType === 'document-list' && existing.heading === block.heading,
+        ),
+    )
+    const existingBullets = presentation.bulletPoints || []
+    const extraBullets = (seed.bulletPoints || []).filter(
+      (bullet) =>
+        !existingBullets.some(
+          (existing) => existing.url === bullet.url || existing.label === bullet.label,
+        ),
+    )
+    const previous = pagesData[slug.split('/').pop() || '']
+    await payload.update({
+      collection: 'pages',
+      id: page.id,
+      draft: true,
+      overrideAccess: true,
+      data: {
+        referencePresentation: {
+          ...presentation,
+          subtitle:
+            presentation.subtitle && presentation.subtitle !== previous?.subtitle
+              ? presentation.subtitle
+              : seed.subtitle,
+          legacyHeroImageUrl:
+            presentation.legacyHeroImageUrl &&
+            presentation.legacyHeroImageUrl !== previous?.heroImage
+              ? presentation.legacyHeroImageUrl
+              : seed.legacyHeroImageUrl || null,
+          heroImageAlt:
+            presentation.heroImageAlt && presentation.heroImageAlt !== previous?.heroImageAlt
+              ? presentation.heroImageAlt
+              : seed.heroImageAlt || null,
+          content: [...existingBlocks, ...additions],
+          bulletPoints: [...existingBullets, ...extraBullets],
+          sourceProfile: { ...provenance, academicResourceSource: seed.source },
+        },
+      },
+    })
+  }
+  let importedPrototypePages = 0
+  for (const entry of prototypePages) {
+    if (academicResourceSeeds[entry.slug]) continue
+    const legalReference = legalPrototypePages[entry.key]
+    const reference = pagesData[entry.key]
+    if (!reference && !legalReference) continue
+
+    const current = currentBySlug.get(entry.slug)
+    const existingProfile =
+      current?.referencePresentation?.sourceProfile &&
+      typeof current.referencePresentation.sourceProfile === 'object' &&
+      !Array.isArray(current.referencePresentation.sourceProfile)
+        ? (current.referencePresentation.sourceProfile as Record<string, unknown>)
+        : undefined
+    if (existingProfile?.referencePortVersion === 2) continue
+
+    const meta = legalReference || reference!
+    const bulletPoints = (meta.bulletPoints || []).map((point) =>
+      typeof point === 'string'
+        ? { label: point }
+        : {
+            actionText: point.actionText,
+            detail: point.detail,
+            label: point.label,
+            url: point.url,
+          },
+    )
+    const contentBlocks: PageBlock[] = legalReference
+      ? legalReference.richBlocks
+      : reference?.content
+        ? [{ blockType: 'rich-html', heading: reference.title, html: reference.content }]
+        : []
+
+    const referencePresentation: NonNullable<Page['referencePresentation']> = {
+      bulletPoints,
+      category: meta.category,
+      content: contentBlocks,
+      faqs: (meta.faqs || []).map((faq) => ({ answer: faq.a, question: faq.q })),
+      heroImageAlt: meta.heroImageAlt,
+      layout: meta.layout === 'full' ? 'full' : 'sidebar',
+      legacyHeroImageUrl: meta.heroImage,
+      metrics: (meta.stats || []).map((stat) => ({
+        description: stat.desc,
+        label: stat.label,
+        url: stat.url || stat.link,
+        value: stat.value,
+      })),
+      seoDescription: meta.seo_description,
+      sidebarHtml: meta.sidebarHtml,
+      sourceProfile: {
+        ...(JSON.parse(JSON.stringify(meta)) as Record<string, unknown>),
+        referencePortVersion: 2,
+      },
+      statsStrip: Boolean(meta.statsStrip),
+      subtitle: meta.subtitle,
+      ...(entry.slug === 'admissions/information-brochure'
+        ? { brochureData: brochureDataSeed }
+        : {}),
+      ...(entry.slug === 'students/online-fee' ? { fees: feePortalDataSeed } : {}),
+      ...(entry.slug === 'publications/magazines'
+        ? { catalog: publicationsCatalogSeed }
+        : {}),
+    }
+
+    if (current) {
+      await payload.update({
+        id: current.id,
+        collection: 'pages',
+        data: {
+          referencePresentation,
+          summary: current.summary || meta.subtitle,
+        },
+        draft: true,
+        overrideAccess: true,
+      })
+    } else {
+      const created = await payload.create({
+        collection: 'pages',
+        data: {
+          _status: 'draft',
+          legacyPath: `/${entry.key}`,
+          referencePresentation,
+          reviewStatus: 'unreviewed',
+          slug: entry.slug,
+          sourceSnapshotFile: `src/seed/reference-data/pagesData.ts#${entry.key}`,
+          sourceUrl: 'https://github.com/WDS-MSIT/MSIT-',
+          summary: meta.subtitle,
+          title: meta.title,
+        },
+        draft: true,
+        overrideAccess: true,
+      })
+      currentBySlug.set(entry.slug, created)
+    }
+    importedPrototypePages += 1
+  }
+
+  // Seed /team page record if not already at v2
+  const currentTeam = currentBySlug.get(teamPageSeed.slug)
+  const existingTeamProfile =
+    currentTeam?.referencePresentation?.sourceProfile &&
+    typeof currentTeam.referencePresentation.sourceProfile === 'object' &&
+    !Array.isArray(currentTeam.referencePresentation.sourceProfile)
+      ? (currentTeam.referencePresentation.sourceProfile as Record<string, unknown>)
+      : undefined
+
+  if (existingTeamProfile?.referencePortVersion !== 2) {
+    const teamReferencePresentation: NonNullable<Page['referencePresentation']> = {
+      category: teamPageSeed.category,
+      heroImageAlt: teamPageSeed.heroImageAlt,
+      legacyHeroImageUrl: teamPageSeed.legacyHeroImageUrl,
+      seoDescription: teamPageSeed.seoDescription,
+      sourceProfile: { referencePortVersion: 2, source: 'teamPageSeed' },
+      subtitle: teamPageSeed.subtitle,
+      teamMembers: teamPageSeed.teamMembers,
+    }
+    if (currentTeam) {
+      await payload.update({
+        id: currentTeam.id,
+        collection: 'pages',
+        data: {
+          referencePresentation: teamReferencePresentation,
+          summary: currentTeam.summary || teamPageSeed.summary,
+        },
+        draft: true,
+        overrideAccess: true,
+      })
+    } else {
+      const createdTeam = await payload.create({
+        collection: 'pages',
+        data: {
+          _status: 'draft',
+          legacyPath: teamPageSeed.legacyPath,
+          referencePresentation: teamReferencePresentation,
+          reviewStatus: 'unreviewed',
+          slug: teamPageSeed.slug,
+          sourceSnapshotFile: 'src/seed/reference-data/pageWidgets.ts#teamPageSeed',
+          sourceUrl: 'https://github.com/WDS-MSIT/MSIT-',
+          summary: teamPageSeed.summary,
+          title: teamPageSeed.title,
+        },
+        draft: true,
+        overrideAccess: true,
+      })
+      currentBySlug.set(teamPageSeed.slug, createdTeam)
+    }
+    importedPrototypePages += 1
+  }
+
+  payload.logger.info(`Imported ${importedPrototypePages} generic reference pages`)
 }

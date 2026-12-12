@@ -51,6 +51,13 @@ export const SiteSettings: GlobalConfig = {
               type: 'textarea',
             },
             {
+              name: 'addressMapUrl',
+              type: 'text',
+              admin: {
+                description: 'Optional public map destination for the address.',
+              },
+            },
+            {
               name: 'contactLines',
               type: 'array',
               admin: {
@@ -93,7 +100,7 @@ export const SiteSettings: GlobalConfig = {
               name: 'primaryLinks',
               type: 'array',
               admin: {
-                description: 'The main site navigation, in display order.',
+                description: 'Compact links shown beside the institute identity.',
               },
               fields: linkFields(),
             },
@@ -117,6 +124,22 @@ export const SiteSettings: GlobalConfig = {
               ],
             },
             {
+              name: 'topLinks',
+              type: 'array',
+              admin: {
+                description: 'Ungrouped links shown after the main navigation groups.',
+              },
+              fields: linkFields(),
+            },
+            {
+              name: 'headerAction',
+              type: 'group',
+              admin: {
+                description: 'Optional emphasized action shown in the header.',
+              },
+              fields: linkFields({ allowNone: true }),
+            },
+            {
               name: 'announcements',
               type: 'array',
               admin: {
@@ -137,6 +160,10 @@ export const SiteSettings: GlobalConfig = {
           label: 'Footer',
           fields: [
             {
+              name: 'footerTagline',
+              type: 'textarea',
+            },
+            {
               name: 'footerText',
               type: 'textarea',
               admin: {
@@ -145,7 +172,60 @@ export const SiteSettings: GlobalConfig = {
               },
             },
             {
+              name: 'footerColumns',
+              type: 'array',
+              fields: [
+                {
+                  name: 'label',
+                  type: 'text',
+                  required: true,
+                },
+                {
+                  name: 'links',
+                  type: 'array',
+                  fields: linkFields(),
+                },
+              ],
+            },
+            {
               name: 'footerLinks',
+              type: 'array',
+              admin: {
+                description: 'Legacy flat footer links retained for migration compatibility.',
+                hidden: true,
+              },
+              fields: linkFields(),
+            },
+            {
+              name: 'socialLinks',
+              type: 'array',
+              fields: [
+                {
+                  name: 'platform',
+                  type: 'select',
+                  options: [
+                    { label: 'Facebook', value: 'facebook' },
+                    { label: 'Instagram', value: 'instagram' },
+                    { label: 'LinkedIn', value: 'linkedin' },
+                    { label: 'X', value: 'x' },
+                    { label: 'YouTube', value: 'youtube' },
+                  ],
+                  required: true,
+                },
+                ...linkFields(),
+              ],
+            },
+            {
+              name: 'publicationLink',
+              type: 'group',
+              fields: linkFields({ allowNone: true }),
+            },
+            {
+              name: 'footerDisclaimer',
+              type: 'textarea',
+            },
+            {
+              name: 'legalLinks',
               type: 'array',
               fields: linkFields(),
             },

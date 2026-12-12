@@ -2,7 +2,19 @@ import type { Payload } from 'payload'
 
 import { canonicalRedirects } from '@/seed/site-settings'
 
-const redirects = [...canonicalRedirects, ['/achievement/3', '/achievements']] as const
+const redirects = [
+  ...canonicalRedirects,
+  ['/achievement/3', '/achievements'],
+  ['/alumni-network', '/alumni'],
+  ['/faculty', '/people'],
+  ['/iic', '/innovation/iic'],
+  ['/mandatory-disclosures', '/about/mandatory-disclosures'],
+  ['/newsletters-magazines', '/publications/magazines'],
+  ['/online-fee', '/students/online-fee'],
+  ['/scholarships', '/students/scholarships'],
+  ['/smes', '/about/smes'],
+  ['/vision-mission', '/about/vision-and-mission'],
+] as const
 
 export const seedRedirects = async (payload: Payload): Promise<void> => {
   const existing = await payload.find({

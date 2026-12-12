@@ -2,6 +2,7 @@ import { load, type CheerioAPI } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import type { Payload } from 'payload'
+import { facultyMembers } from '@/seed/reference-data/facultyData'
 
 import { readCommitteeSeeds } from '@/seed/committees'
 import { readSocietySeeds } from '@/seed/societies'
@@ -131,7 +132,10 @@ const slugify = (value: string): string =>
 const cleanPersonName = (value: string): string =>
   normalizeText(value)
     .replace(/,\s*(CSE|IT|ECE|EEE|App\.?\s*Sc\.?)$/i, '')
-    .replace(/^(?:Prof\.?\s*\(Dr\.?\)|Prof\.?\s*Dr\.?|Prof\.?|Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Smt\.?|Sh\.?)\s+/i, '')
+    .replace(
+      /^(?:Prof\.?\s*\(Dr\.?\)|Prof\.?\s*Dr\.?|Prof\.?|Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Smt\.?|Sh\.?)\s+/i,
+      '',
+    )
     .trim()
 
 const normalizePersonName = (value: string): string => {
@@ -164,7 +168,9 @@ const absoluteLegacyUrl = (value: string): string => new URL(value, 'https://msi
 
 const departmentSlug = (value?: string): string | undefined => {
   if (!value) return undefined
-  const normalized = normalizeText(value).toLowerCase().replace(/^deptt?\.?\s*(?:of)?\s*/i, '')
+  const normalized = normalizeText(value)
+    .toLowerCase()
+    .replace(/^deptt?\.?\s*(?:of)?\s*/i, '')
   return departmentAliases[normalized]
 }
 
@@ -198,10 +204,14 @@ const addCandidate = (people: Map<string, MutablePerson>, candidate: PersonCandi
   const compatiblePeople = matchingPeople.filter(
     ([, person]) =>
       (!candidate.vidwanId || !person.vidwanId || person.vidwanId === candidate.vidwanId) &&
-      (!candidate.email || !person.email || person.email.toLowerCase() === candidate.email.toLowerCase()),
+      (!candidate.email ||
+        !person.email ||
+        person.email.toLowerCase() === candidate.email.toLowerCase()),
   )
-  const selected = exactIdentity || (compatiblePeople.length === 1 ? compatiblePeople[0] : undefined)
-  const key = selected?.[0] || (matchingPeople.length ? `${baseKey}#${matchingPeople.length + 1}` : baseKey)
+  const selected =
+    exactIdentity || (compatiblePeople.length === 1 ? compatiblePeople[0] : undefined)
+  const key =
+    selected?.[0] || (matchingPeople.length ? `${baseKey}#${matchingPeople.length + 1}` : baseKey)
   const person = selected?.[1] || {
     departmentSlugs: new Set<string>(),
     name,
@@ -478,7 +488,9 @@ const parseGovernance = async (people: Map<string, MutablePerson>): Promise<void
             .toArray()
             .map((paragraph) => normalizeText($(paragraph).text()))
             .filter(Boolean)
-          const designation = paragraphs.find((text) => normalizePersonName(text) !== normalizePersonName(name))
+          const designation = paragraphs.find(
+            (text) => normalizePersonName(text) !== normalizePersonName(name),
+          )
 
           addCandidate(people, {
             name,
@@ -498,7 +510,9 @@ const parseGovernance = async (people: Map<string, MutablePerson>): Promise<void
       })
   }
 
-  const advisoryTable = tables.find((table) => /Prof\.\s*A\.\s*Q\.?\s*Ansari/i.test($(table).text()))
+  const advisoryTable = tables.find((table) =>
+    /Prof\.\s*A\.\s*Q\.?\s*Ansari/i.test($(table).text()),
+  )
   if (!advisoryTable) return
 
   $(advisoryTable)
@@ -726,9 +740,7 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
       return id
     })
     const roles = person.roles.map((role) => {
-      const department = role.departmentSlug
-        ? departmentIds.get(role.departmentSlug)
-        : undefined
+      const department = role.departmentSlug ? departmentIds.get(role.departmentSlug) : undefined
       if (role.departmentSlug && !department) {
         throw new Error(`Department ${role.departmentSlug} must be seeded before people`)
       }
@@ -762,9 +774,7 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
         sortOrder: person.sortOrder,
         sourceReferences: person.sourceReferences,
         vidwanId:
-          person.vidwanId && !duplicateVidwanIds.has(person.vidwanId)
-            ? person.vidwanId
-            : undefined,
+          person.vidwanId && !duplicateVidwanIds.has(person.vidwanId) ? person.vidwanId : undefined,
       },
       draft: true,
       overrideAccess: true,
@@ -780,4 +790,72 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
   }
 
   payload.logger.info(`Seeded ${created} people drafts; left ${skipped} existing records unchanged`)
+
+  const normalizeName = (value: string): string =>
+    value
+      .toLowerCase()
+      .replace(/\b(prof|dr|mr|mrs|ms|sh)\b/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+  const referenceByName = new Map(
+    facultyMembers.map((person) => [normalizeName(person.name), person]),
+  )
+  const allPeopleResult = await payload.find({
+    collection: 'people',
+    draft: true,
+    limit: 0,
+    overrideAccess: true,
+    pagination: false,
+  })
+  let enriched = 0
+
+  for (const person of allPeopleResult.docs) {
+    const reference = referenceByName.get(normalizeName(person.name))
+    if (!reference) continue
+    const profileLinks = [
+      ...(reference.otherWebsites || []),
+      { label: 'LinkedIn', type: 'linkedin', url: reference.linkedin },
+      { label: 'Google Scholar', type: 'scholar', url: reference.googleScholar },
+      { label: 'ResearchGate', type: 'research', url: reference.researchGate },
+      {
+        label: 'ORCID',
+        type: 'scholar',
+        url: reference.orcidId ? `https://orcid.org/${reference.orcidId}` : undefined,
+      },
+    ].filter((link): link is { label: string; type: string; url: string } =>
+      Boolean(link.label && link.url && link.url !== '#'),
+    )
+    const profileMetrics = [
+      { label: 'Experience', value: reference.experience },
+      { label: 'Publications', value: reference.publications },
+      { label: 'Patents', value: reference.patents },
+      { label: 'Scopus ID', value: reference.scopusId },
+    ].filter((metric): metric is { label: string; value: string } => Boolean(metric.value))
+
+    await payload.update({
+      id: person.id,
+      collection: 'people',
+      data: {
+        biography: person.biography || reference.bio,
+        coursesTaught: (reference.coursesTaught || []).map((label) => ({ label })),
+        profileLinks,
+        profileMetrics,
+        researchInterests: (reference.researchInterests || reference.goodAt || []).map((label) => ({
+          label,
+        })),
+        sourceReferences: [
+          ...(person.sourceReferences || []),
+          {
+            label: 'Reference frontend person profile',
+            snapshotFile: '../msit-website-reference/data/facultyData.ts',
+            url: 'https://github.com/WDS-MSIT/MSIT-',
+          },
+        ],
+      },
+      draft: true,
+      overrideAccess: true,
+    })
+    enriched += 1
+  }
+  payload.logger.info(`Enriched ${enriched} people records from the reference frontend`)
 }

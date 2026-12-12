@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { findFacilities } from '@/frontend/data/facilities'
+import { findFacilities, findFacilitiesPage } from '@/frontend/data/facilities'
 import { FacilityIndexTemplate } from '@/frontend/templates/FacilityIndexTemplate'
 
 export const metadata: Metadata = {
@@ -9,6 +9,6 @@ export const metadata: Metadata = {
 }
 
 export default async function FacilitiesPage() {
-  const facilities = await findFacilities()
-  return <FacilityIndexTemplate facilities={facilities} />
+  const [facilities, page] = await Promise.all([findFacilities(), findFacilitiesPage()])
+  return <FacilityIndexTemplate facilities={facilities} page={page} />
 }

@@ -4,6 +4,8 @@ import { readFile } from 'fs/promises'
 import path from 'path'
 import type { Payload } from 'payload'
 
+import { referenceNewsArticles, type ReferenceNewsArticle } from '@/seed/reference-data/newsData'
+
 type RichTextNode = {
   type: string
   version: number
@@ -104,7 +106,9 @@ const usableLinks = (
       label: normalizeText($(anchor).text()),
       url: ($(anchor).attr('href') || '').trim(),
     }))
-    .filter(({ url }) => Boolean(url) && url !== '#' && !url.toLowerCase().startsWith('javascript:'))
+    .filter(
+      ({ url }) => Boolean(url) && url !== '#' && !url.toLowerCase().startsWith('javascript:'),
+    )
 
 const pickExternalLink = (links: SourceLink[]): string | undefined => {
   const external = links.find(({ url }) => !isLegacyAttachment(url))
@@ -132,6 +136,53 @@ const toRichText = (text: string): RichText => ({
     version: 1,
   },
 })
+
+const readReferenceArticle = (article: ReferenceNewsArticle) => {
+  const $ = load(article.content || '')
+  const sections: Array<{ content?: string; heading: string; items: Array<{ text: string }> }> = []
+  let current = {
+    content: [] as string[],
+    heading: 'Overview',
+    items: [] as Array<{ text: string }>,
+  }
+  const flush = () => {
+    if (!current.content.length && !current.items.length) return
+    sections.push({
+      content: current.content.join('\n\n') || undefined,
+      heading: current.heading,
+      items: current.items,
+    })
+  }
+  $('body')
+    .children()
+    .each((_index, element) => {
+      const node = $(element)
+      if (node.is('h1, h2, h3, h4, h5')) {
+        flush()
+        current = { content: [], heading: normalizeText(node.text()), items: [] }
+        return
+      }
+      if (node.is('ul, ol')) {
+        node.find('li').each((_itemIndex, item) => {
+          const text = normalizeText($(item).text())
+          if (text) current.items.push({ text })
+        })
+        return
+      }
+      const text = normalizeText(node.text())
+      if (text) current.content.push(text)
+    })
+  flush()
+  return sections
+}
+
+const referencePublicationDate = (value: string): string | undefined => {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+}
+
+const updateTypeForArticle = (article: ReferenceNewsArticle): UpdateType =>
+  article.label.toLowerCase().includes('notice') ? 'notice' : 'news'
 
 const readListSeeds = async (source: Source): Promise<Omit<UpdateSeed, 'slug'>[]> => {
   const html = await readFile(path.join(pagesDirectory, source.file), 'utf8')
@@ -292,4 +343,74 @@ export const seedUpdates = async (payload: Payload): Promise<void> => {
   payload.logger.info(
     `Seeded ${createdUpdates} update drafts; left ${skippedUpdates} existing updates unchanged`,
   )
+
+  const currentResult = await payload.find({
+    collection: 'updates',
+    draft: true,
+    limit: 0,
+    overrideAccess: true,
+    pagination: false,
+  })
+  const currentBySlug = new Map(currentResult.docs.map((update) => [update.slug, update]))
+  let importedReferenceArticles = 0
+  for (const [referenceId, article] of Object.entries(referenceNewsArticles)) {
+    const slug = slugify(article.title) || `reference-update-${referenceId}`
+    const current = currentBySlug.get(slug)
+    if (current?.referenceProfile) continue
+    const relatedLinks = (article.links || [])
+      .filter((link) => link.url && link.url !== '#')
+      .map((link) => ({ label: link.name, url: link.url }))
+    const legacyAttachments = (article.attachments || [])
+      .filter((attachment) => attachment.url && attachment.url !== '#')
+      .filter((attachment) => /\.pdf(?:$|\?)/i.test(attachment.url))
+      .map((attachment) => ({
+        label: attachment.name,
+        size: attachment.size,
+        url: attachment.url,
+      }))
+    for (const attachment of article.attachments || []) {
+      if (
+        attachment.url &&
+        attachment.url !== '#' &&
+        !/\.pdf(?:$|\?)/i.test(attachment.url) &&
+        !relatedLinks.some((link) => link.url === attachment.url)
+      ) {
+        relatedLinks.push({ label: attachment.name, url: attachment.url })
+      }
+    }
+    const data = {
+      _status: 'draft' as const,
+      contentSections: readReferenceArticle(article),
+      excerpt: article.summary,
+      legacyAttachments,
+      legacyThumbnailUrl: article.bgImage || article.image,
+      publicationDate: referencePublicationDate(article.date),
+      referenceLabel: article.label,
+      referenceProfile: { ...article, referenceId },
+      relatedLinks,
+      reviewStatus: 'unreviewed' as const,
+      sourceUrl: `../msit-website-reference/pages/NewsDetail.tsx#${referenceId}`,
+      title: article.title,
+      type: updateTypeForArticle(article),
+    }
+    if (current) {
+      await payload.update({
+        id: current.id,
+        collection: 'updates',
+        data,
+        draft: true,
+        overrideAccess: true,
+      })
+    } else {
+      const created = await payload.create({
+        collection: 'updates',
+        data: { ...data, featured: false, slug },
+        draft: true,
+        overrideAccess: true,
+      })
+      currentBySlug.set(slug, created)
+    }
+    importedReferenceArticles += 1
+  }
+  payload.logger.info(`Imported ${importedReferenceArticles} reference newsroom articles`)
 }

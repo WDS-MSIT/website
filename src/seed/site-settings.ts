@@ -20,17 +20,25 @@ type AnnouncementLinkSeed = {
 
 type SiteSettingsSeed = {
   address?: string
+  addressMapUrl?: string
   affiliationSummary?: string
   announcements: Array<AnnouncementLinkSeed & { message: string }>
   contactLines: { href?: string; label: string; value: string }[]
-  footerLinks: NavigationLinkSeed[]
+  footerColumns: { label: string; links: NavigationLinkSeed[] }[]
+  footerTagline: string
+  footerDisclaimer: string
   footerText?: string
+  headerAction: NavigationLinkSeed
   instituteName: string
   legacyLogoUrl?: string
+  legalLinks: NavigationLinkSeed[]
   navigationGroups: { label: string; links: NavigationLinkSeed[] }[]
   primaryLinks: NavigationLinkSeed[]
+  publicationLink: NavigationLinkSeed
+  socialLinks: Array<NavigationLinkSeed & { platform: 'linkedin' }>
   sourceSnapshotFile: string
   sourceUrl: string
+  topLinks: NavigationLinkSeed[]
   utilityLinks: NavigationLinkSeed[]
 }
 
@@ -223,9 +231,27 @@ export const readSiteSettingsSeed = async (): Promise<SiteSettingsSeed> => {
   const footerText = normalizeText($('.footer-info .text-muted').first().text())
     .replace(/\|\s*\d{4}\s*$/, '')
     .trim()
+  const utilityLinks = readLinks($, '#bs-example-navbar-collapse-1 > ul > li > a[href]')
+  const sourcePrimaryLinks = readLinks($, '#blacknavlist > li > a[href]')
+  const findLink = (links: NavigationLinkSeed[], label: string): NavigationLinkSeed | undefined =>
+    links.find((link) => link.label === label)
+  const compact = (links: Array<NavigationLinkSeed | undefined>): NavigationLinkSeed[] =>
+    links.filter((link): link is NavigationLinkSeed => Boolean(link))
+  const infoBrochure = findLink(sourcePrimaryLinks, 'Info Brochure')
+  const publications = findLink(utilityLinks, 'Magazines/Newsletters')
+
+  if (!infoBrochure || !publications) {
+    throw new Error('The source navigation is missing the brochure or publications link')
+  }
+
+  const linkedInHref = $('.marquee-text a[href*="linkedin.com"]').first().attr('href')
+  const linkedIn = linkedInHref ? toNavigationLink('LinkedIn', linkedInHref) : undefined
 
   return {
     address: readAddress(contactPage),
+    addressMapUrl: contactPage('.centralcontent iframe[src*="google.com/maps"]')
+      .first()
+      .attr('src'),
     affiliationSummary: normalizeText(headerParagraphs.first().text()) || undefined,
     announcements: $('.marquee-text a[href]')
       .toArray()
@@ -235,18 +261,69 @@ export const readSiteSettingsSeed = async (): Promise<SiteSettingsSeed> => {
       }))
       .filter((announcement) => Boolean(announcement.message)),
     contactLines,
-    footerLinks: [],
+    footerColumns: [
+      {
+        label: 'Explore',
+        links: compact([
+          navigationGroups[0]?.links[0],
+          findLink(sourcePrimaryLinks, 'Placements'),
+          findLink(sourcePrimaryLinks, 'Events'),
+          findLink(sourcePrimaryLinks, 'Research'),
+          findLink(sourcePrimaryLinks, 'Contact Us'),
+        ]),
+      },
+      {
+        label: 'Resources',
+        links: compact([
+          infoBrochure,
+          findLink(sourcePrimaryLinks, 'Academic Calendar'),
+          findLink(sourcePrimaryLinks, 'Time Table'),
+          findLink(utilityLinks, 'Library'),
+          publications,
+        ]),
+      },
+    ],
+    footerTagline:
+      "Shaping tomorrow's engineers and innovators through exceptional academic rigor and profound industry immersion.",
+    footerDisclaimer:
+      'Maharaja Surajmal Institute of Technology (MSIT), Janakpuri, New Delhi is a B.Tech engineering institution affiliated with GGSIPU. It operates independently from its sister entity, Maharaja Surajmal Institute (MSI, offering BBA/BCA/B.Com), and Meghnad Saha Institute of Technology (MSIT), Kolkata.',
     footerText: footerText || undefined,
+    headerAction: {
+      label: 'Admissions',
+      destinationType: 'external-url',
+      externalUrl: 'https://ipu.admissions.nic.in/',
+      openInNewTab: true,
+    },
     instituteName: normalizeText($('.navbar .container h3').first().text()),
-    legacyLogoUrl: (() => {
-      const source = $('.navbar .container img').first().attr('src')
-      return source ? absoluteLegacyUrl(source) : undefined
-    })(),
+    legacyLogoUrl: '/msit-logo.webp',
+    legalLinks: [
+      {
+        label: 'Privacy Policy',
+        destinationType: 'internal-path',
+        internalPath: '/privacy',
+        openInNewTab: false,
+      },
+      {
+        label: 'Terms of Use',
+        destinationType: 'internal-path',
+        internalPath: '/terms',
+        openInNewTab: false,
+      },
+    ],
     navigationGroups,
-    primaryLinks: readLinks($, '#blacknavlist > li > a[href]'),
+    primaryLinks: compact([
+      findLink(utilityLinks, 'Walkthrough MSIT'),
+      findLink(sourcePrimaryLinks, 'Contact Us'),
+    ]),
+    publicationLink: publications,
+    socialLinks: linkedIn ? [{ ...linkedIn, platform: 'linkedin' }] : [],
     sourceSnapshotFile: 'docs/references/snapshot/pages/index.html',
     sourceUrl: 'https://msit.in/',
-    utilityLinks: readLinks($, '#bs-example-navbar-collapse-1 > ul > li > a[href]'),
+    topLinks: compact([
+      findLink(utilityLinks, 'Library'),
+      findLink(sourcePrimaryLinks, 'Contact Us'),
+    ]),
+    utilityLinks: utilityLinks.slice(0, 5),
   }
 }
 

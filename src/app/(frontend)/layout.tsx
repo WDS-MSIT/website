@@ -1,6 +1,8 @@
+import BackToTop from '@/frontend/components/site/BackToTop'
 import type { Metadata } from 'next'
 import React from 'react'
 
+import { AccessibilityProvider } from '@/frontend/components/accessibility/AccessibilityProvider'
 import { SiteFooter } from '@/frontend/components/SiteFooter'
 import { SiteHeader } from '@/frontend/components/SiteHeader'
 import { findSiteSettings } from '@/frontend/data/site'
@@ -37,9 +39,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
       </head>
       <body>
-        <SiteHeader site={site} />
-        <main id="main-content">{children}</main>
-        <SiteFooter site={site} />
+        <AccessibilityProvider>
+          <div className="font-sans text-slate-700 w-full min-h-screen selection:bg-slate-200 selection:text-slate-900 bg-white flex flex-col">
+            <SiteHeader site={site} />
+            <main id="main-content" className="flex-grow">
+              {children}
+            </main>
+            <SiteFooter site={site} />
+            <BackToTop />
+          </div>
+        </AccessibilityProvider>
       </body>
     </html>
   )

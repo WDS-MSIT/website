@@ -197,6 +197,33 @@ const EmbedBlock: Block = {
   ],
 }
 
+const RichHtmlBlock: Block = {
+  slug: 'rich-html',
+  interfaceName: 'RichHtmlBlock',
+  labels: {
+    plural: 'Rich HTML sections',
+    singular: 'Rich HTML section',
+  },
+  fields: [
+    {
+      name: 'heading',
+      type: 'text',
+      admin: {
+        description: 'Optional editorial section label.',
+      },
+    },
+    {
+      name: 'html',
+      type: 'textarea',
+      required: true,
+      admin: {
+        description:
+          'Curated HTML section preserving prototype layout, cards, and h3 TOC headings.',
+      },
+    },
+  ],
+}
+
 export const pageBlocks: Block[] = [
   RichTextBlock,
   CalloutBlock,
@@ -205,4 +232,5 @@ export const pageBlocks: Block[] = [
   MediaBlock,
   TableBlock,
   EmbedBlock,
+  RichHtmlBlock,
 ]

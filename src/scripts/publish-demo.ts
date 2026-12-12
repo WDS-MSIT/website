@@ -83,12 +83,23 @@ try {
     data: {
       _status: 'published',
       announcements: normalizeLinks(siteSettings.announcements),
+      footerColumns: (siteSettings.footerColumns || []).map((column) => ({
+        ...column,
+        links: normalizeLinks(column.links),
+      })),
       footerLinks: normalizeLinks(siteSettings.footerLinks),
+      headerAction: normalizeLinks(siteSettings.headerAction ? [siteSettings.headerAction] : [])[0],
+      legalLinks: normalizeLinks(siteSettings.legalLinks),
       navigationGroups: (siteSettings.navigationGroups || []).map((group) => ({
         ...group,
         links: normalizeLinks(group.links),
       })),
       primaryLinks: normalizeLinks(siteSettings.primaryLinks),
+      publicationLink: normalizeLinks(
+        siteSettings.publicationLink ? [siteSettings.publicationLink] : [],
+      )[0],
+      socialLinks: normalizeLinks(siteSettings.socialLinks),
+      topLinks: normalizeLinks(siteSettings.topLinks),
       utilityLinks: normalizeLinks(siteSettings.utilityLinks),
     },
     draft: false,
@@ -113,7 +124,33 @@ try {
     draft: false,
     overrideAccess: true,
   })
-  payload.logger.info('Published the site settings and homepage demo globals')
+  await payload.updateGlobal({
+    slug: 'people-directory-page',
+    data: {
+      _status: 'published',
+    },
+    draft: false,
+    overrideAccess: true,
+  })
+  await payload.updateGlobal({
+    slug: 'facilities-page',
+    data: { _status: 'published' },
+    draft: false,
+    overrideAccess: true,
+  })
+  await payload.updateGlobal({
+    slug: 'reference-content',
+    data: { _status: 'published' },
+    draft: false,
+    overrideAccess: true,
+  })
+  await payload.updateGlobal({
+    slug: 'virtual-tour-page',
+    data: { _status: 'published' },
+    draft: false,
+    overrideAccess: true,
+  })
+  payload.logger.info('Published the site settings, homepage, and people directory demo globals')
 } finally {
   await payload.destroy()
 }

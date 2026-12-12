@@ -22,7 +22,11 @@ import { Programmes } from './collections/Programmes'
 import { Redirects } from './collections/Redirects'
 import { Updates } from './collections/Updates'
 import { Homepage } from './globals/Homepage'
+import { FacilitiesPage } from './globals/FacilitiesPage'
+import { ReferenceContent } from './globals/ReferenceContent'
+import { PeopleDirectoryPage } from './globals/PeopleDirectoryPage'
 import { SiteSettings } from './globals/SiteSettings'
+import { VirtualTourPage } from './globals/VirtualTourPage'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -124,7 +128,14 @@ export default buildConfig({
     Updates,
     Redirects,
   ],
-  globals: [SiteSettings, Homepage],
+  globals: [
+    SiteSettings,
+    Homepage,
+    PeopleDirectoryPage,
+    FacilitiesPage,
+    ReferenceContent,
+    VirtualTourPage,
+  ],
   email: createEmailAdapter(),
   editor: lexicalEditor(),
   graphQL: {

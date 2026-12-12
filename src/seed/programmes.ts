@@ -52,14 +52,18 @@ type LegacyResource = {
 }
 
 type ProgrammeMeta = {
+  cardDescription: string
   code: string
   departmentSlug: string
+  establishedYear: number
   file: string
   intakePattern: RegExp
   legacyPath: string
   name: string
   shortName: string
   slug: string
+  specializations: string[]
+  referenceIntakes: Array<{ seats: number; shift: 'first' | 'second' }>
 }
 
 type ProgrammeSeed = ProgrammeMeta & {
@@ -78,44 +82,73 @@ const outcomesSnapshotFile = 'docs/references/snapshot/pages/po.html'
 
 const programmes: ProgrammeMeta[] = [
   {
+    cardDescription:
+      'Advanced engineering in AI/ML, cloud computing, distributed systems, high-performance computing, and scalable software architecture.',
     code: 'CSE',
     departmentSlug: 'cse',
+    establishedYear: 2001,
     file: 'cse.html',
     intakePattern: /computer science/i,
     legacyPath: '/cse',
     name: 'B.Tech. Computer Science and Engineering',
     shortName: 'B.Tech. CSE',
     slug: 'btech-cse',
+    specializations: ['AI & Machine Learning', 'Cloud Systems', 'Full-Stack Software'],
+    referenceIntakes: [
+      { seats: 180, shift: 'first' },
+      { seats: 60, shift: 'second' },
+    ],
   },
   {
+    cardDescription:
+      'Specialized in enterprise networking, cloud architecture, cybersecurity, applied data science, and modern web application frameworks.',
     code: 'IT',
     departmentSlug: 'it',
+    establishedYear: 2001,
     file: 'it.html',
     intakePattern: /information technology/i,
     legacyPath: '/it',
     name: 'B.Tech. Information Technology',
     shortName: 'B.Tech. IT',
     slug: 'btech-it',
+    specializations: ['Cloud Infrastructure', 'Cybersecurity', 'Data Analytics'],
+    referenceIntakes: [
+      { seats: 120, shift: 'first' },
+      { seats: 60, shift: 'second' },
+    ],
   },
   {
+    cardDescription:
+      'Pioneering semiconductor microelectronics, VLSI circuit design, embedded IoT architectures, wireless communications, and signal processing.',
     code: 'ECE',
     departmentSlug: 'ece',
+    establishedYear: 2001,
     file: 'ece.html',
     intakePattern: /electronics\s*(?:&|and)\s*communication/i,
     legacyPath: '/ece',
     name: 'B.Tech. Electronics and Communication Engineering',
     shortName: 'B.Tech. ECE',
     slug: 'btech-ece',
+    specializations: ['VLSI & Chip Design', 'Embedded IoT Systems', 'Wireless Communications'],
+    referenceIntakes: [
+      { seats: 120, shift: 'first' },
+      { seats: 60, shift: 'second' },
+    ],
   },
   {
+    cardDescription:
+      'Rigorous training across renewable energy systems, smart power grids, industrial power electronics, electric vehicle drives, and robotics.',
     code: 'EEE',
     departmentSlug: 'eee',
+    establishedYear: 2003,
     file: 'eee.html',
     intakePattern: /electrical\s*(?:&|and)\s*electronics/i,
     legacyPath: '/eee',
     name: 'B.Tech. Electrical and Electronics Engineering',
     shortName: 'B.Tech. EEE',
     slug: 'btech-eee',
+    specializations: ['Smart Grids & Renewables', 'Industrial Automation', 'EV Drives & Control'],
+    referenceIntakes: [{ seats: 60, shift: 'first' }],
   },
 ]
 
@@ -405,20 +438,18 @@ export const seedProgrammes = async (payload: Payload): Promise<void> => {
             ]
           : [],
         code: seed.code,
+        cardDescription: seed.cardDescription,
         degree: 'Bachelor of Technology (B.Tech.)',
         department,
         description: seed.description,
+        durationYears: 4,
         educationalObjectives: seed.educationalObjectives,
-        intakes: seed.intake
-          ? [
-              {
-                seats: seed.intake,
-                shift: 'combined',
-                sourceNote:
-                  'Current intake shown on the legacy About MSIT page; academic year not stated.',
-              },
-            ]
-          : [],
+        establishedYear: seed.establishedYear,
+        intakes: seed.referenceIntakes.map((intake) => ({
+          ...intake,
+          sourceNote:
+            'Shift breakdown carried from the reference frontend; academic year not stated.',
+        })),
         legacyPath: seed.legacyPath,
         legacyResources: seed.legacyResources,
         level: 'undergraduate',
@@ -428,6 +459,7 @@ export const seedProgrammes = async (payload: Payload): Promise<void> => {
         reviewStatus: 'unreviewed',
         shortName: seed.shortName,
         slug: seed.slug,
+        specializations: seed.specializations.map((label) => ({ label })),
         sourceReferences: [
           {
             label: 'Department programme description',
@@ -443,6 +475,11 @@ export const seedProgrammes = async (payload: Payload): Promise<void> => {
             label: 'Institute programme outcomes document',
             snapshotFile: outcomesSnapshotFile,
             url: 'https://msit.in/po',
+          },
+          {
+            label: 'Reference frontend programme card',
+            snapshotFile: '../msit-website-reference/pages/Home.tsx',
+            url: 'https://github.com/WDS-MSIT/MSIT-',
           },
         ],
         sourceSnapshotFile: `docs/references/snapshot/pages/${seed.file}`,

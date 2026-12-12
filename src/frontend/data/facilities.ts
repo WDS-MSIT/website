@@ -1,7 +1,7 @@
 import { cache } from 'react'
 
 import { getPublicPayload } from '@/frontend/data/payload'
-import type { Facility } from '@/payload-types'
+import type { FacilitiesPage, Facility } from '@/payload-types'
 
 const publishedWhere = {
   _status: {
@@ -23,6 +23,16 @@ export const findFacilities = cache(async (): Promise<Facility[]> => {
   })
 
   return result.docs
+})
+
+export const findFacilitiesPage = cache(async (): Promise<FacilitiesPage> => {
+  const payload = await getPublicPayload()
+  return payload.findGlobal({
+    slug: 'facilities-page',
+    depth: 1,
+    draft: false,
+    overrideAccess: false,
+  })
 })
 
 export const findFacilityBySlug = cache(async (slug: string): Promise<Facility | undefined> => {

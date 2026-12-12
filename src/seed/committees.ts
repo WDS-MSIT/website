@@ -3,6 +3,9 @@ import { readFile } from 'fs/promises'
 import path from 'path'
 import type { Payload } from 'payload'
 
+import { campusLifeData } from '@/seed/reference-data/pages/campusLifeData'
+import type { PageData } from '@/seed/reference-data/types'
+
 type CommitteeMemberSeed = {
   committeeRole?: string
   designation?: string
@@ -29,6 +32,13 @@ type Source = {
 
 const pagesDirectory = path.resolve(process.cwd(), 'docs/references/snapshot/pages')
 
+const prototypeByLegacyPath = new Map<string, PageData>([
+  ['/antiragging', campusLifeData.antiragging],
+  ['/disaster', campusLifeData.disaster],
+  ['/discipline', campusLifeData.discipline],
+  ['/advisory', campusLifeData['student-grievance']],
+])
+
 const sources: Source[] = [
   { file: 'discipline.html', key: 'discipline', legacyPath: '/discipline' },
   { file: 'disaster.html', key: 'disaster-management', legacyPath: '/disaster' },
@@ -53,25 +63,27 @@ const slugify = (value: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
 
-const normalizePersonName = (value: string): string =>
-  {
-    const normalized = normalizeText(value)
+const normalizePersonName = (value: string): string => {
+  const normalized = normalizeText(value)
     .replace(/,\s*(CSE|IT|ECE|EEE|App\.?\s*Sc\.?)$/i, '')
-    .replace(/^(?:Prof\.?\s*\(Dr\.?\)|Prof\.?\s*Dr\.?|Prof\.?|Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Smt\.?|Sh\.?)\s+/i, '')
+    .replace(
+      /^(?:Prof\.?\s*\(Dr\.?\)|Prof\.?\s*Dr\.?|Prof\.?|Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Smt\.?|Sh\.?)\s+/i,
+      '',
+    )
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
 
-    const aliases: Record<string, string> = {
-      'anju dhillon': 'anju singh dhillon',
-      'jasmin chikara': 'jasmine chikara',
-      'jasmine chhikara': 'jasmine chikara',
-      'rajbir singh rathee': 'r s rathee',
-    }
-    return aliases[normalized] || normalized
+  const aliases: Record<string, string> = {
+    'anju dhillon': 'anju singh dhillon',
+    'jasmin chikara': 'jasmine chikara',
+    'jasmine chhikara': 'jasmine chikara',
+    'rajbir singh rathee': 'r s rathee',
   }
+  return aliases[normalized] || normalized
+}
 
 const decodeCloudflareEmail = (encoded: string): string | undefined => {
   if (!/^[0-9a-f]+$/i.test(encoded) || encoded.length < 4 || encoded.length % 2 !== 0) {
@@ -219,6 +231,75 @@ const parseMainContentLinks = ($: CheerioAPI): { label: string; url: string }[] 
     links.push({ label, url })
   })
   return links
+}
+
+const parseReferencePage = (page: PageData) => {
+  const $ = load(page.content || '')
+  const sectionNodes = $('section')
+    .filter((_index, section) => $(section).parents('section').length === 0)
+    .toArray()
+  const nodes = sectionNodes.length ? sectionNodes : $.root().children().toArray()
+  const referenceSections = nodes.flatMap((section, index) => {
+    const clone = $(section).clone()
+    clone.find('form, script, style, svg, button').remove()
+    const heading = normalizeText(clone.find('h2, h3, h4, h5').first().text())
+    const content = normalizeText(clone.text())
+    if (!content) return []
+    return [{ content, heading: heading || `Section ${index + 1}` }]
+  })
+  const formDefinitions = $('form')
+    .toArray()
+    .map((form, formIndex) => {
+      const formNode = $(form)
+      const title =
+        normalizeText(formNode.prevAll('h2, h3, h4, h5').first().text()) ||
+        normalizeText(formNode.parent().find('h2, h3, h4, h5').first().text()) ||
+        `Form ${formIndex + 1}`
+      const fields = formNode
+        .find('input, select, textarea')
+        .toArray()
+        .flatMap((field) => {
+          const node = $(field)
+          const type = node.is('select')
+            ? 'select'
+            : node.is('textarea')
+              ? 'textarea'
+              : node.attr('type') || 'text'
+          if (['hidden', 'submit', 'button'].includes(type)) return []
+          const id = node.attr('id')
+          const explicitLabel = id ? formNode.find(`label[for="${id}"]`).first() : undefined
+          const label = normalizeText(
+            explicitLabel?.text() ||
+              node.closest('label').text() ||
+              node.prevAll('label').first().text() ||
+              node.attr('placeholder') ||
+              node.attr('name') ||
+              `Field ${formIndex + 1}`,
+          )
+          const options = node
+            .find('option')
+            .toArray()
+            .map((option) => ({ label: normalizeText($(option).text()) }))
+            .filter((option) => option.label)
+          return [
+            {
+              inputType: type,
+              label,
+              options,
+              required: node.is('[required]'),
+            },
+          ]
+        })
+      return { fields, title }
+    })
+  const links = $('a[href]')
+    .toArray()
+    .flatMap((anchor) => {
+      const url = $(anchor).attr('href')
+      const label = normalizeText($(anchor).text())
+      return url && label && !url.startsWith('#') ? [{ label, url }] : []
+    })
+  return { formDefinitions, links, referenceSections }
 }
 
 const readCommitteeSeeds = async (): Promise<CommitteeSeed[]> => {
@@ -404,6 +485,48 @@ export const seedCommittees = async (payload: Payload): Promise<void> => {
   payload.logger.info(
     `Seeded ${created} committee drafts; left ${skipped} existing records unchanged`,
   )
+
+  const committees = await payload.find({
+    collection: 'committees',
+    draft: true,
+    limit: 0,
+    overrideAccess: true,
+    pagination: false,
+  })
+  let enriched = 0
+  for (const committee of committees.docs) {
+    if (committee.referenceProfile) continue
+    const reference = prototypeByLegacyPath.get(committee.legacyPath || '')
+    if (!reference) continue
+    const parsed = parseReferencePage(reference)
+    const links = [...(committee.links || [])]
+    for (const link of parsed.links) {
+      if (!links.some((existingLink) => existingLink.url === link.url)) links.push(link)
+    }
+    await payload.update({
+      id: committee.id,
+      collection: 'committees',
+      data: {
+        category: reference.category,
+        formDefinitions: parsed.formDefinitions,
+        heroImageAlt: reference.heroImageAlt,
+        legacyHeroImageUrl: reference.heroImage,
+        links,
+        metrics: (reference.stats || []).map((stat) => ({
+          label: stat.label,
+          value: stat.value,
+        })),
+        referenceProfile: reference,
+        referenceSections: parsed.referenceSections,
+        reviewStatus: 'unreviewed',
+        subtitle: reference.subtitle,
+      },
+      draft: true,
+      overrideAccess: true,
+    })
+    enriched += 1
+  }
+  payload.logger.info(`Enriched ${enriched} committee records from the reference frontend`)
 }
 
 export { readCommitteeSeeds }

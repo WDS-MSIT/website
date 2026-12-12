@@ -26,6 +26,15 @@ export function PageBlocks({ blocks }: { blocks: NonNullable<Page['content']> })
         return <TableBlock block={block} key={key} />
       case 'embed':
         return <EmbedBlock block={block} key={key} />
+      case 'rich-html':
+        // NOTE: block.heading is an editorial label only; block.html carries its own headings.
+        return (
+          <div
+            className="rich-html-section"
+            dangerouslySetInnerHTML={{ __html: block.html ?? '' }}
+            key={key}
+          />
+        )
     }
   })
 }

@@ -2,7 +2,14 @@ import { findHomepage } from '@/frontend/data/site'
 import { HomeTemplate } from '@/frontend/templates/HomeTemplate'
 
 export default async function HomePage() {
-  const { homepage, updateSections } = await findHomepage()
+  const { announcements, homepage, programmes, stories } = await findHomepage()
 
-  return <HomeTemplate homepage={homepage} updateSections={updateSections} />
+  return (
+    <HomeTemplate
+      announcements={announcements}
+      homepage={homepage}
+      programmes={programmes}
+      stories={stories}
+    />
+  )
 }

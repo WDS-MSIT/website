@@ -6,13 +6,17 @@ import config from '@/payload.config'
 import { seedDepartments } from '@/seed/departments'
 import { seedEvents } from '@/seed/events'
 import { seedPeople } from '@/seed/people'
+import { seedPeopleDirectoryPage } from '@/seed/people-directory-page'
 import { seedCommittees } from '@/seed/committees'
 import { seedFacilities } from '@/seed/facilities'
+import { seedFacilitiesPage } from '@/seed/facilities-page'
 import { seedHomepage } from '@/seed/homepage'
 import { seedPages } from '@/seed/pages'
 import { seedPlacementYears } from '@/seed/placement-years'
 import { seedProgrammes } from '@/seed/programmes'
 import { seedRedirects } from '@/seed/redirects'
+import { seedReferenceContent } from '@/seed/reference-content'
+import { seedVirtualTourPage } from '@/seed/virtual-tour-page'
 import { seedSiteSettings } from '@/seed/site-settings'
 import { seedSocieties } from '@/seed/societies'
 import { seedUpdates } from '@/seed/updates'
@@ -84,12 +88,16 @@ const seed = async (): Promise<void> => {
     await seedPeople(payload)
     await seedCommittees(payload)
     await seedFacilities(payload)
+    await seedFacilitiesPage(payload)
     await seedSocieties(payload)
     await seedEvents(payload)
     await seedUpdates(payload)
     await seedPages(payload)
     await seedSiteSettings(payload)
     await seedHomepage(payload)
+    await seedPeopleDirectoryPage(payload)
+    await seedReferenceContent(payload)
+    await seedVirtualTourPage(payload)
     await seedRedirects(payload)
   } finally {
     await payload.destroy()

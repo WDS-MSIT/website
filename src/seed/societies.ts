@@ -2,6 +2,22 @@ import { load, type CheerioAPI } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import type { Payload } from 'payload'
+import { allSocietiesList, societiesData } from '@/seed/reference-data/societiesData'
+
+type ReferenceCard = { desc: string; icon?: string; title: string }
+type ReferenceGalleryItem = { category?: string; image: string; title: string }
+type ReferencePastEvent = { date?: string; image?: string; title: string }
+type ReferenceTeamMember = { image?: string; name: string }
+type ReferenceFaq = { a: string; q: string }
+type ReferenceLead = {
+  department?: string
+  designation?: string
+  email?: string
+  image?: string
+  name: string
+  phone?: string
+  role?: string
+}
 
 type RichTextNode = {
   type: string
@@ -1308,12 +1324,225 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
   )
 
   if (unresolved.size) {
-    payload.logger.warn(
-      `People relationships left unset for: ${[...unresolved].sort().join(', ')}`,
-    )
+    payload.logger.warn(`People relationships left unset for: ${[...unresolved].sort().join(', ')}`)
   }
 
   if (failed) {
     throw new Error(`${failed} society records failed to seed`)
   }
+
+  const allSocieties = await payload.find({
+    collection: 'societies',
+    draft: true,
+    limit: 0,
+    overrideAccess: true,
+    pagination: false,
+  })
+  const normalize = (value: string): string => value.toLowerCase().replace(/[^a-z0-9]+/g, '')
+  const referenceProfiles = Object.values(societiesData)
+  let enriched = 0
+  for (const society of allSocieties.docs) {
+    const reference = referenceProfiles.find(
+      (item) => normalize(item.name) === normalize(society.name),
+    )
+    const listing = allSocietiesList.find(
+      (item) => item.id === reference?.id || normalize(item.name) === normalize(society.name),
+    )
+    const directoryData =
+      listing && !society.directoryCategory
+        ? {
+            directoryCategory: listing.category,
+            featuredInDirectory: Boolean(listing.featured),
+            legacyLogoUrl: society.legacyLogoUrl || listing.logo,
+          }
+        : undefined
+    if (!reference) {
+      if (directoryData) {
+        await payload.update({
+          collection: 'societies',
+          id: society.id,
+          draft: true,
+          overrideAccess: true,
+          data: directoryData,
+        })
+      }
+      continue
+    }
+    const categoryMap: Record<string, 'academic' | 'cultural' | 'other' | 'service' | 'technical'> =
+      {
+        'Academic & Research': 'academic',
+        'Cultural & Arts': 'cultural',
+        'Innovation & Incubation': 'other',
+        'Social Responsibility': 'service',
+        Technical: 'technical',
+      }
+    const upcoming = reference.events?.upcoming
+    const socialLinks = Object.entries(reference.socials || {}).flatMap(([platform, url]) =>
+      typeof url === 'string' && url && url !== '#'
+        ? [
+            {
+              label: platform.replace(/^./, (character) => character.toUpperCase()),
+              type: platform === 'email' ? ('other' as const) : ('social' as const),
+              url,
+            },
+          ]
+        : [],
+    )
+    const directLinks = [
+      ...(typeof reference.website === 'string' && reference.website
+        ? [{ label: 'Website', type: 'website' as const, url: reference.website }]
+        : []),
+      ...(typeof reference.joinUrl === 'string' && reference.joinUrl
+        ? [{ label: 'Join the society', type: 'form' as const, url: reference.joinUrl }]
+        : []),
+    ]
+    const referenceFaculty = reference.people?.faculty as ReferenceLead | undefined
+    const referenceStudent = reference.people?.student as ReferenceLead | undefined
+    const facultyCoordinators = (society.facultyCoordinators || []).map((member) => ({
+      department: member.department,
+      designation: member.designation,
+      email: member.email,
+      legacyImageUrl: member.legacyImageUrl,
+      name: member.name,
+      person: member.person && typeof member.person === 'object' ? member.person.id : member.person,
+      role: member.role,
+    }))
+    if (
+      referenceFaculty &&
+      !facultyCoordinators.some(
+        (member) => normalize(member.name) === normalize(referenceFaculty.name),
+      )
+    ) {
+      facultyCoordinators.push({
+        department: referenceFaculty.department,
+        designation: referenceFaculty.designation,
+        email: referenceFaculty.email,
+        legacyImageUrl: referenceFaculty.image,
+        name: referenceFaculty.name,
+        person: undefined,
+        role: referenceFaculty.role,
+      })
+    }
+    const studentLeaders = (society.studentLeaders || []).map((member) => ({
+      department: member.department,
+      email: member.email,
+      legacyImageUrl: member.legacyImageUrl,
+      name: member.name,
+      person: member.person && typeof member.person === 'object' ? member.person.id : member.person,
+      phone: member.phone,
+      role: member.role,
+      unit: member.unit,
+    }))
+    if (
+      referenceStudent &&
+      !studentLeaders.some((member) => normalize(member.name) === normalize(referenceStudent.name))
+    ) {
+      studentLeaders.push({
+        department: referenceStudent.department,
+        email: referenceStudent.email,
+        legacyImageUrl: referenceStudent.image,
+        name: referenceStudent.name,
+        person: undefined,
+        phone: referenceStudent.phone,
+        role: referenceStudent.role || referenceStudent.designation,
+        unit: undefined,
+      })
+    }
+    await payload.update({
+      id: society.id,
+      collection: 'societies',
+      data: {
+        achievements: (reference.achievements || []).map((item: ReferenceCard) => ({
+          description: item.desc,
+          icon: item.icon,
+          title: item.title,
+        })),
+        category: categoryMap[reference.category] || society.category,
+        contact: {
+          emails: reference.email ? [{ email: reference.email }] : society.contact?.emails,
+          phone: reference.phone || society.contact?.phone,
+        },
+        coreTeam: (reference.people?.coreTeam || []).map((member: ReferenceTeamMember) => ({
+          legacyImageUrl: member.image,
+          name: member.name,
+        })),
+        coreTeamCountLabel: reference.people?.coreTeamCount,
+        departmentScope: reference.department,
+        detailedAbout: reference.detailedAbout,
+        externalLinks: [...directLinks, ...socialLinks],
+        facultyCoordinators,
+        faqs: (reference.faqs || []).map((item: ReferenceFaq) => ({
+          answer: item.a,
+          question: item.q,
+        })),
+        legacyHeroImageUrl: reference.heroImage,
+        legacyImages: (reference.gallery || []).map((item: ReferenceGalleryItem) => ({
+          caption: item.title,
+          category: item.category,
+          url: item.image,
+        })),
+        legacyLogoUrl: society.legacyLogoUrl || reference.logo,
+        ...directoryData,
+        logoSymbol: reference.logoSymbol,
+        logoText: reference.logoText,
+        location: reference.location,
+        memberCountLabel: listing?.members || society.memberCountLabel,
+        membership: reference.membership,
+        mission: reference.mission,
+        objectives: (reference.objectives || []).map((label: string) => ({ label })),
+        officeRoom: reference.officeRoom,
+        overview: reference.overview || society.overview,
+        programme: {
+          past: (reference.events?.past || []).map((item: ReferencePastEvent) => ({
+            date: item.date,
+            legacyImageUrl: item.image,
+            title: item.title,
+          })),
+          upcoming: upcoming
+            ? {
+                date: upcoming.dateString,
+                description: upcoming.desc,
+                location: upcoming.location,
+                time: upcoming.timeString,
+                title: upcoming.title,
+              }
+            : undefined,
+        },
+        projects: (reference.projects || []).map((item: ReferenceCard) => ({
+          description: item.desc,
+          icon: item.icon,
+          title: item.title,
+        })),
+        recruitment: reference.recruitment
+          ? {
+              badge: reference.recruitment.badge,
+              description: reference.recruitment.desc,
+              isOpen: reference.recruitment.isOpen,
+              title: reference.recruitment.title,
+              url: reference.recruitment.formUrl,
+            }
+          : undefined,
+        referenceProfile: reference,
+        resources: (reference.resources || []).map((item: ReferenceCard) => ({
+          description: item.desc,
+          icon: item.icon,
+          title: item.title,
+        })),
+        shortName: reference.shortName,
+        studentLeaders,
+        tagline: reference.tagline,
+        vision: reference.vision,
+        foundedYear: Number(reference.established) || society.foundedYear,
+        whatWeDo: (reference.whatWeDo || []).map((item: ReferenceCard) => ({
+          description: item.desc,
+          icon: item.icon,
+          title: item.title,
+        })),
+      },
+      draft: true,
+      overrideAccess: true,
+    })
+    enriched += 1
+  }
+  payload.logger.info(`Enriched ${enriched} society records from the reference frontend`)
 }

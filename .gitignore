@@ -48,3 +48,10 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Local agent tools, working notes and the external design reference
+/.agents/
+/.codex/
+/opencode.json
+/docs/drafts/
+/src/website/

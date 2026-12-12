@@ -3,16 +3,15 @@
 /* eslint-disable @next/next/no-img-element */
 // NOTE: The logo can be a reviewed legacy URL from Site Settings, so a plain <img> is used, as in CmsImage.
 
-import { ArrowRight, ChevronDown, House } from 'lucide-react'
+import { ArrowRight, ChevronDown, House, Search } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
+import { HeaderSearchDialog } from '@/frontend/components/site/HeaderSearchDialog'
+import { MobileDrawerFooter } from '@/frontend/components/site/MobileDrawerFooter'
 import { SiteLink } from '@/frontend/components/site/SiteLink'
 import type { NavGroup, NavLink, SiteChrome } from '@/frontend/data/site-navigation'
-
-// TODO: Port site search and the accessibility panel once their data lives in the CMS.
-// TODO: Restore the transparent header over the homepage hero once the homepage is ported.
 
 const linkMatches = (link: NavLink, path: string): boolean =>
   (!link.external && link.href === path) ||
@@ -22,13 +21,23 @@ const groupIsActive = (group: NavGroup, path: string) =>
   group.links.some((link) => linkMatches(link, path))
 
 // One dropdown entry; an entry with children opens a nested list on hover.
-function DropdownItem({ link, path, onNavigate }: { link: NavLink; path: string; onNavigate: () => void }) {
+function DropdownItem({
+  link,
+  path,
+  onNavigate,
+}: {
+  link: NavLink
+  path: string
+  onNavigate: () => void
+}) {
   if (link.children?.length) {
     const childActive = link.children.some((child) => linkMatches(child, path))
     return (
       <div className="group/sub w-full py-1 flex flex-col">
         <div className="flex items-center justify-between w-full py-1 cursor-pointer text-slate-600 hover:text-primary transition-colors">
-          <span className={childActive ? 'text-primary font-bold text-sm' : 'font-semibold text-sm'}>
+          <span
+            className={childActive ? 'text-primary font-bold text-sm' : 'font-semibold text-sm'}
+          >
             {link.label}
           </span>
           <ChevronDown
@@ -40,7 +49,12 @@ function DropdownItem({ link, path, onNavigate }: { link: NavLink; path: string;
         </div>
         <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-300 delay-200 group-hover/sub:max-h-60 group-hover/sub:opacity-100 group-hover/sub:mt-1 group-hover/sub:mb-2 group-focus-within/sub:max-h-60 group-focus-within/sub:opacity-100 pl-4 border-l-2 border-slate-100/80 flex flex-col space-y-2.5">
           {link.children.map((child) => (
-            <DropdownItem key={`${child.label}-${child.href}`} link={child} onNavigate={onNavigate} path={path} />
+            <DropdownItem
+              key={`${child.label}-${child.href}`}
+              link={child}
+              onNavigate={onNavigate}
+              path={path}
+            />
           ))}
         </div>
       </div>
@@ -70,7 +84,15 @@ function DropdownItem({ link, path, onNavigate }: { link: NavLink; path: string;
 }
 
 // One entry in the phone menu; an entry with children toggles a nested list.
-function MobileItem({ link, path, onNavigate }: { link: NavLink; path: string; onNavigate: () => void }) {
+function MobileItem({
+  link,
+  path,
+  onNavigate,
+}: {
+  link: NavLink
+  path: string
+  onNavigate: () => void
+}) {
   const [open, setOpen] = useState(false)
 
   if (link.children?.length) {
@@ -80,7 +102,9 @@ function MobileItem({ link, path, onNavigate }: { link: NavLink; path: string; o
         <button
           aria-expanded={open}
           className={`w-full flex items-center justify-between py-2 px-4 text-base rounded-xl transition-colors cursor-pointer text-left ${
-            childActive ? 'text-slate-900 font-bold' : 'font-semibold text-slate-600 hover:text-primary hover:bg-slate-50'
+            childActive
+              ? 'text-slate-900 font-bold'
+              : 'font-semibold text-slate-600 hover:text-primary hover:bg-slate-50'
           }`}
           onClick={() => setOpen((value) => !value)}
           type="button"
@@ -97,7 +121,12 @@ function MobileItem({ link, path, onNavigate }: { link: NavLink; path: string; o
           }`}
         >
           {link.children.map((child) => (
-            <MobileItem key={`${child.label}-${child.href}`} link={child} onNavigate={onNavigate} path={path} />
+            <MobileItem
+              key={`${child.label}-${child.href}`}
+              link={child}
+              onNavigate={onNavigate}
+              path={path}
+            />
           ))}
         </div>
       </div>
@@ -107,7 +136,9 @@ function MobileItem({ link, path, onNavigate }: { link: NavLink; path: string; o
   return (
     <SiteLink
       className={`block w-full text-left py-2 px-4 text-base transition-colors rounded-xl ${
-        linkMatches(link, path) ? 'font-bold text-slate-900' : 'font-semibold text-slate-600 hover:text-primary hover:bg-slate-50'
+        linkMatches(link, path)
+          ? 'font-bold text-slate-900'
+          : 'font-semibold text-slate-600 hover:text-primary hover:bg-slate-50'
       }`}
       link={link}
       onClick={onNavigate}
@@ -116,7 +147,15 @@ function MobileItem({ link, path, onNavigate }: { link: NavLink; path: string; o
 }
 
 // A main-menu group in the phone menu: a collapsible section on phones, always open on tablets.
-function MobileGroup({ group, path, onNavigate }: { group: NavGroup; path: string; onNavigate: () => void }) {
+function MobileGroup({
+  group,
+  path,
+  onNavigate,
+}: {
+  group: NavGroup
+  path: string
+  onNavigate: () => void
+}) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -139,7 +178,12 @@ function MobileGroup({ group, path, onNavigate }: { group: NavGroup; path: strin
         }`}
       >
         {group.links.map((link) => (
-          <MobileItem key={`${link.label}-${link.href}`} link={link} onNavigate={onNavigate} path={path} />
+          <MobileItem
+            key={`${link.label}-${link.href}`}
+            link={link}
+            onNavigate={onNavigate}
+            path={path}
+          />
         ))}
       </div>
     </div>
@@ -152,26 +196,42 @@ export function SiteHeaderView({ chrome }: { chrome: SiteChrome }) {
   // themselves after navigating (including back/forward) without an extra effect.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null)
   const [dropdown, setDropdown] = useState<{ label: string; path: string } | null>(null)
+  const [scrolled, setScrolled] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const hoverTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const menuOpen = menuOpenOn === path
+  const transparent = path === '/' && !scrolled && !menuOpen
   const activeDropdown = dropdown?.path === path ? dropdown.label : null
   const setMenuOpen = (open: boolean) => setMenuOpenOn(open ? path : null)
   const setActiveDropdown = (label: string | null) => setDropdown(label ? { label, path } : null)
 
   // Lock page scrolling while the phone menu covers the screen.
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
+    document.body.style.overflow = menuOpen || searchOpen ? 'hidden' : ''
     return () => {
       document.body.style.overflow = ''
     }
-  }, [menuOpen])
+  }, [menuOpen, searchOpen])
+
+  useEffect(() => {
+    const updateScrolled = () => setScrolled(window.scrollY > 24)
+    updateScrolled()
+    window.addEventListener('scroll', updateScrolled, { passive: true })
+    return () => window.removeEventListener('scroll', updateScrolled)
+  }, [])
 
   // Escape closes whatever is open.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setMenuOpenOn(null)
+        setSearchOpen((open) => !open)
+      }
       if (event.key === 'Escape') {
         setMenuOpenOn(null)
         setDropdown(null)
+        setSearchOpen(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -190,11 +250,24 @@ export function SiteHeaderView({ chrome }: { chrome: SiteChrome }) {
   const closeAll = () => {
     setMenuOpen(false)
     setActiveDropdown(null)
+    setSearchOpen(false)
   }
+  const mobileQuickLinks = Array.from(
+    new Map(
+      [...chrome.quickLinks, ...chrome.topLinks].map((link) => [
+        `${link.label}-${link.href}`,
+        link,
+      ]),
+    ).values(),
+  )
 
   const topLinkClass = (link: NavLink) =>
     `font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 relative py-1 ${
-      linkMatches(link, path) ? 'text-primary' : 'text-title hover:text-primary'
+      transparent
+        ? 'text-white/90 hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]'
+        : linkMatches(link, path)
+          ? 'text-primary'
+          : 'text-title hover:text-primary'
     }`
 
   return (
@@ -205,87 +278,176 @@ export function SiteHeaderView({ chrome }: { chrome: SiteChrome }) {
       >
         Skip to main content
       </a>
-      <header className="sticky top-0 z-[60] w-full bg-white/95 backdrop-blur-md shadow-[0_1px_0_rgba(15,23,42,0.08)] py-1 flex flex-col">
+      <header
+        className={`${path === '/' ? 'fixed left-0 top-0' : 'sticky top-0'} z-[60] flex w-full flex-col transition-colors duration-300 ${
+          transparent
+            ? 'bg-transparent'
+            : 'bg-white/95 py-1 shadow-[0_1px_0_rgba(15,23,42,0.08)] backdrop-blur-md'
+        }`}
+      >
         {/* Tier 0: institutional links strip */}
-        <div className="text-[11px] sm:text-xs font-semibold tracking-wide px-4 lg:px-6 xl:px-12 text-black border-b border-slate-100/80">
-          <div className="w-full max-w-screen-2xl mx-auto flex items-center min-h-7 sm:min-h-8 py-1.5 sm:py-1">
-            <nav aria-label="Institutional links" className="flex flex-wrap items-center gap-y-1">
-              {chrome.utilityLinks.map((link, index) => (
-                <span className="inline-flex items-center" key={`${link.label}-${link.href}`}>
-                  <SiteLink className="leading-snug hover:text-primary hover:underline underline-offset-4" link={link} />
-                  {index < chrome.utilityLinks.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className={`mx-2 sm:mx-2.5 text-[10px] sm:text-[11px] select-none font-normal text-black/35 ${
-                        index === 2 ? 'hidden sm:inline' : ''
-                      }`}
-                    >
-                      |
-                    </span>
-                  )}
-                </span>
-              ))}
-            </nav>
+        {chrome.utilityLinks.length ? (
+          <div
+            className={`px-4 text-[11px] font-semibold tracking-wide transition-colors sm:text-xs lg:px-6 xl:px-12 ${
+              transparent
+                ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]'
+                : 'border-b border-slate-100/80 text-black'
+            }`}
+          >
+            <div className="w-full max-w-screen-2xl mx-auto flex items-center min-h-7 sm:min-h-8 py-1.5 sm:py-1">
+              <nav aria-label="Institutional links" className="flex flex-wrap items-center gap-y-1">
+                {chrome.utilityLinks.map((link, index) => (
+                  <span className="inline-flex items-center" key={`${link.label}-${link.href}`}>
+                    <SiteLink
+                      className={`leading-snug underline-offset-4 hover:underline ${transparent ? 'hover:text-white/80' : 'hover:text-primary'}`}
+                      link={link}
+                    />
+                    {index < chrome.utilityLinks.length - 1 && (
+                      <span
+                        aria-hidden="true"
+                        className={`mx-2 sm:mx-2.5 text-[10px] sm:text-[11px] select-none font-normal ${
+                          index === 2 ? 'hidden sm:inline' : ''
+                        } ${transparent ? 'text-white/50' : 'text-black/35'}`}
+                      >
+                        |
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </nav>
+            </div>
           </div>
-        </div>
+        ) : null}
 
         {/* Tier 1: logo, quick links and the Admissions button */}
-        <div className="py-3 px-4 lg:px-6 xl:px-12 bg-white text-title border-b border-slate-100/80">
+        <div
+          className={`transition-all duration-300 py-3 px-4 lg:px-6 xl:px-12 relative z-20 ${
+            transparent ? 'bg-transparent' : 'bg-white text-title border-b border-slate-100/80'
+          }`}
+        >
           <div className="w-full max-w-screen-2xl mx-auto flex justify-between items-center">
-            <Link className="flex items-center gap-3 lg:gap-4 select-none" href="/">
-              <img
-                alt={`${chrome.instituteName} logo`}
-                className="h-10 md:h-12 lg:h-14 w-auto object-contain shrink-0"
-                decoding="async"
-                fetchPriority="high"
-                height={112}
-                src={chrome.logoSrc}
-                width={120}
-              />
-              <span className="font-['Libre_Baskerville',serif] font-bold text-sm md:text-base lg:text-xl tracking-tight leading-tight text-primary">
-                <span className="hidden sm:inline text-balance">{chrome.instituteName}</span>
-                <span className="sm:hidden text-base">MSIT Delhi</span>
-              </span>
+            {/* Logo Area */}
+            <Link href="/" className="flex items-center gap-3 lg:gap-4 cursor-pointer select-none">
+              {chrome.logoSrc && (
+                <img
+                  id="header-logo"
+                  src={chrome.logoSrc}
+                  alt={`${chrome.instituteName} logo`}
+                  className={`h-10 md:h-12 lg:h-14 w-auto object-contain shrink-0 transition-all duration-300 ${transparent ? 'brightness-[1.2] drop-shadow' : ''}`}
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                  width="120"
+                  height="112"
+                />
+              )}
+              <div className="flex flex-col justify-center">
+                <span
+                  className={`font-['Libre_Baskerville',serif] font-black text-sm md:text-base lg:text-xl tracking-tight leading-tight transition-colors duration-300 ${
+                    transparent
+                      ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]'
+                      : 'text-primary'
+                  }`}
+                >
+                  <span className="hidden sm:inline text-balance">{chrome.instituteName}</span>
+                  <span className="sm:hidden text-base font-black">MSIT Delhi</span>
+                </span>
+              </div>
             </Link>
 
-            <div className="hidden xl:flex items-center space-x-6 text-xs font-bold uppercase tracking-[0.2em] text-muted">
-              {chrome.quickLinks.map((link) => (
-                <SiteLink className="transition-colors hover:text-primary" key={`${link.label}-${link.href}`} link={link} />
-              ))}
-              <SiteLink
-                className="px-4 py-1.5 rounded-full text-[10px] uppercase tracking-widest whitespace-nowrap bg-primary text-white hover:bg-primary-dark transition-colors shadow-md shadow-blue-900/10"
-                link={chrome.admissionsLink}
-              />
+            <div
+              className={`hidden xl:flex items-center space-x-6 text-xs font-black uppercase tracking-[0.2em] transition-colors duration-300 ${
+                transparent ? 'text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]' : 'text-muted'
+              }`}
+            >
+              <div className="flex items-center space-x-6">
+                {chrome.quickLinks.map((link) => (
+                  <SiteLink
+                    key={link.href}
+                    link={link}
+                    className={
+                      transparent
+                        ? 'transition-colors hover:text-white'
+                        : 'transition-colors hover:text-primary'
+                    }
+                  />
+                ))}
+                {chrome.headerAction && (
+                  <SiteLink
+                    link={chrome.headerAction}
+                    className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${
+                      transparent
+                        ? 'bg-white text-primary hover:bg-blue-50 hover:scale-105 active:scale-95 shadow-md'
+                        : 'bg-primary text-white hover:bg-[#153a7a] hover:scale-105 active:scale-95 shadow-md shadow-blue-900/10'
+                    }`}
+                  >
+                    {chrome.headerAction.label}
+                  </SiteLink>
+                )}
+              </div>
+              <div
+                className={`w-px h-3.5 mx-2 ${transparent ? 'bg-white/30' : 'bg-slate-200'}`}
+              ></div>
+
+              <button
+                onClick={() => {
+                  setMenuOpen(false)
+                  setSearchOpen(true)
+                }}
+                className={`flex items-center gap-2 transition-colors ${transparent ? 'hover:text-white' : 'hover:text-primary'}`}
+                aria-label="Search (Ctrl + K)"
+              >
+                <Search className="w-4 h-4" /> <span>Search</span>
+              </button>
             </div>
 
-            <button
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="xl:hidden w-10 h-10 relative flex justify-center items-center cursor-pointer"
-              onClick={() => setMenuOpen(!menuOpen)}
-              type="button"
-            >
-              <span
-                className={`block w-6 h-0.5 rounded-full absolute bg-slate-900 transition-all duration-300 ${menuOpen ? 'rotate-45' : '-translate-y-2'}`}
-              />
-              <span
-                className={`block w-6 h-0.5 rounded-full absolute bg-slate-900 transition-all duration-300 ${menuOpen ? 'opacity-0 scale-x-0' : 'opacity-100'}`}
-              />
-              <span
-                className={`block w-6 h-0.5 rounded-full absolute bg-slate-900 transition-all duration-300 ${menuOpen ? '-rotate-45' : 'translate-y-2'}`}
-              />
-            </button>
+            <div className="xl:hidden flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => {
+                  setMenuOpen(false)
+                  setSearchOpen(true)
+                }}
+                className={`p-2 transition-colors ${transparent ? 'text-white' : 'text-slate-700'}`}
+                aria-label="Open global search overlay (Ctrl + K)"
+              >
+                <Search className="w-5 h-5" />
+              </button>
+              <button
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="w-10 h-10 relative focus:outline-none flex justify-center items-center group cursor-pointer"
+                aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              >
+                <span
+                  className={`block w-6 h-0.5 rounded-full absolute transition-all duration-300 ease-in-out ${transparent ? 'bg-white' : 'bg-slate-900'} ${menuOpen ? 'rotate-45' : '-translate-y-2'}`}
+                ></span>
+                <span
+                  className={`block w-6 h-0.5 rounded-full absolute transition-all duration-300 ease-in-out ${transparent ? 'bg-white' : 'bg-slate-900'} ${menuOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'}`}
+                ></span>
+                <span
+                  className={`block w-6 h-0.5 rounded-full absolute transition-all duration-300 ease-in-out ${transparent ? 'bg-white' : 'bg-slate-900'} ${menuOpen ? '-rotate-45' : 'translate-y-2'}`}
+                ></span>
+              </button>
+            </div>
           </div>
         </div>
-
         {/* Tier 2: main menu with dropdowns (large screens) */}
-        <div className="bg-white py-1.5 px-4 lg:px-6 xl:px-12">
+        <div
+          className={`px-4 transition-colors lg:px-6 xl:px-12 ${transparent ? 'bg-transparent py-2.5' : 'bg-white py-1.5'}`}
+        >
           <div className="w-full max-w-screen-2xl mx-auto">
-            <nav aria-label="Main" className="hidden xl:flex justify-center items-center space-x-7 text-[13px]">
+            <nav
+              aria-label="Main"
+              className="hidden xl:flex justify-center items-center space-x-7 text-[13px]"
+            >
               <Link
                 aria-label="Home"
                 className={`flex items-center transition-colors shrink-0 py-1 ${
-                  path === '/' ? 'text-primary' : 'text-title hover:text-primary'
+                  transparent
+                    ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]'
+                    : path === '/'
+                      ? 'text-primary'
+                      : 'text-title hover:text-primary'
                 }`}
                 href="/"
                 title="Home"
@@ -300,7 +462,8 @@ export function SiteHeaderView({ chrome }: { chrome: SiteChrome }) {
                     className="relative group px-1 py-1 shrink-0"
                     key={group.label}
                     onBlur={(event) => {
-                      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeDropdown()
+                      if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                        closeDropdown()
                     }}
                     onFocus={() => setActiveDropdown(group.label)}
                     onMouseEnter={() => openDropdown(group.label)}
@@ -309,7 +472,11 @@ export function SiteHeaderView({ chrome }: { chrome: SiteChrome }) {
                     <button
                       aria-expanded={open}
                       className={`flex items-center gap-1.5 font-bold uppercase tracking-wider transition-colors whitespace-nowrap py-1 ${
-                        active ? 'text-primary' : 'text-title hover:text-primary'
+                        transparent
+                          ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]'
+                          : active
+                            ? 'text-primary'
+                            : 'text-title hover:text-primary'
                       }`}
                       onClick={() => setActiveDropdown(open ? null : group.label)}
                       type="button"
@@ -318,7 +485,11 @@ export function SiteHeaderView({ chrome }: { chrome: SiteChrome }) {
                       <ChevronDown
                         aria-hidden="true"
                         className={`w-3 h-3 shrink-0 transition-colors ${
-                          active ? 'text-primary' : 'text-slate-400 group-hover:text-primary'
+                          transparent
+                            ? 'text-white/70 group-hover:text-white'
+                            : active
+                              ? 'text-primary'
+                              : 'text-slate-400 group-hover:text-primary'
                         }`}
                       />
                     </button>
@@ -346,18 +517,30 @@ export function SiteHeaderView({ chrome }: { chrome: SiteChrome }) {
                 )
               })}
               {chrome.topLinks.map((link) => (
-                <SiteLink className={topLinkClass(link)} key={`${link.label}-${link.href}`} link={link} />
+                <SiteLink
+                  className={topLinkClass(link)}
+                  key={`${link.label}-${link.href}`}
+                  link={link}
+                />
               ))}
             </nav>
           </div>
         </div>
       </header>
 
+      <HeaderSearchDialog
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        quickLinks={mobileQuickLinks}
+      />
+
       {/* Phone and tablet menu */}
       <div
         aria-hidden={!menuOpen}
         className={`fixed inset-0 z-[55] bg-white text-slate-900 overflow-y-auto xl:hidden transition-all duration-300 ease-out pt-32 pb-16 ${
-          menuOpen ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible pointer-events-none -translate-y-4'
+          menuOpen
+            ? 'opacity-100 visible translate-y-0'
+            : 'opacity-0 invisible pointer-events-none -translate-y-4'
         }`}
       >
         <div className="p-6 sm:p-10 max-w-lg sm:max-w-4xl md:max-w-6xl mx-auto">
@@ -372,14 +555,19 @@ export function SiteHeaderView({ chrome }: { chrome: SiteChrome }) {
               Quick links
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 mb-6">
-              {[...chrome.quickLinks, ...chrome.topLinks].map((link) => (
-                <MobileItem key={`${link.label}-${link.href}`} link={link} onNavigate={closeAll} path={path} />
+              {mobileQuickLinks.map((link) => (
+                <MobileItem
+                  key={`${link.label}-${link.href}`}
+                  link={link}
+                  onNavigate={closeAll}
+                  path={path}
+                />
               ))}
             </div>
-            <SiteLink
-              className="block w-full py-4 text-center rounded-2xl bg-primary text-white font-bold text-base shadow-card hover:bg-primary-dark transition-colors"
-              link={chrome.admissionsLink}
-              onClick={closeAll}
+            <MobileDrawerFooter
+              chrome={chrome}
+              onNavigate={closeAll}
+              visitLink={chrome.quickLinks.find((link) => link.href === '/virtual-tour')}
             />
           </div>
         </div>

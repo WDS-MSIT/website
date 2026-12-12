@@ -17,6 +17,16 @@ import * as migration_20261029_184043_detach_faculty_lock from './20261029_18404
 import * as migration_20261029_184100_remove_faculty from './20261029_184100_remove_faculty';
 import * as migration_20261030_061602_redirects from './20261030_061602_redirects';
 import * as migration_20261108_041817_add_user_email_verification from './20261108_041817_add_user_email_verification';
+import * as migration_20261124_142225_storage_prefix_fields from './20261124_142225_storage_prefix_fields';
+import * as migration_20261124_142337_homepage_design_phase1 from './20261124_142337_homepage_design_phase1';
+import * as migration_20261124_151555_homepage_programmes_phase2 from './20261124_151555_homepage_programmes_phase2';
+import * as migration_20261125_094828_homepage_placements_phase3 from './20261125_094828_homepage_placements_phase3';
+import * as migration_20261125_101714_homepage_campus_storytelling from './20261125_101714_homepage_campus_storytelling';
+import * as migration_20261125_171351 from './20261125_171351';
+import * as migration_20261201_144221_frontend_reference_reconciliation from './20261201_144221_frontend_reference_reconciliation';
+import * as migration_20261204_124552_homepage_alumni_port from './20261204_124552_homepage_alumni_port';
+import * as migration_20261209_082935_society_directory_presentation from './20261209_082935_society_directory_presentation';
+import * as migration_20261212_052346_editorial_page_presentation from './20261212_052346_editorial_page_presentation';
 
 export const migrations = [
   {
@@ -113,5 +123,55 @@ export const migrations = [
     up: migration_20261108_041817_add_user_email_verification.up,
     down: migration_20261108_041817_add_user_email_verification.down,
     name: '20261108_041817_add_user_email_verification',
+  },
+  {
+    up: migration_20261124_142225_storage_prefix_fields.up,
+    down: migration_20261124_142225_storage_prefix_fields.down,
+    name: '20261124_142225_storage_prefix_fields',
+  },
+  {
+    up: migration_20261124_142337_homepage_design_phase1.up,
+    down: migration_20261124_142337_homepage_design_phase1.down,
+    name: '20261124_142337_homepage_design_phase1',
+  },
+  {
+    up: migration_20261124_151555_homepage_programmes_phase2.up,
+    down: migration_20261124_151555_homepage_programmes_phase2.down,
+    name: '20261124_151555_homepage_programmes_phase2',
+  },
+  {
+    up: migration_20261125_094828_homepage_placements_phase3.up,
+    down: migration_20261125_094828_homepage_placements_phase3.down,
+    name: '20261125_094828_homepage_placements_phase3',
+  },
+  {
+    up: migration_20261125_101714_homepage_campus_storytelling.up,
+    down: migration_20261125_101714_homepage_campus_storytelling.down,
+    name: '20261125_101714_homepage_campus_storytelling',
+  },
+  {
+    up: migration_20261125_171351.up,
+    down: migration_20261125_171351.down,
+    name: '20261125_171351',
+  },
+  {
+    up: migration_20261201_144221_frontend_reference_reconciliation.up,
+    down: migration_20261201_144221_frontend_reference_reconciliation.down,
+    name: '20261201_144221_frontend_reference_reconciliation',
+  },
+  {
+    up: migration_20261204_124552_homepage_alumni_port.up,
+    down: migration_20261204_124552_homepage_alumni_port.down,
+    name: '20261204_124552_homepage_alumni_port',
+  },
+  {
+    up: migration_20261209_082935_society_directory_presentation.up,
+    down: migration_20261209_082935_society_directory_presentation.down,
+    name: '20261209_082935_society_directory_presentation',
+  },
+  {
+    up: migration_20261212_052346_editorial_page_presentation.up,
+    down: migration_20261212_052346_editorial_page_presentation.down,
+    name: '20261212_052346_editorial_page_presentation'
   },
 ];

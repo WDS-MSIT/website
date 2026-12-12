@@ -2,6 +2,7 @@ import type { Field } from 'payload'
 
 type LinkFieldOptions = {
   allowNone?: boolean
+  destinationDbName?: string
   includeLabel?: boolean
 }
 
@@ -15,6 +16,7 @@ const hasDestinationType = (siblingData: unknown, destinationType: string): bool
 
 export const linkFields = ({
   allowNone = false,
+  destinationDbName,
   includeLabel = true,
 }: LinkFieldOptions = {}): Field[] => {
   const destinationOptions = [
@@ -42,6 +44,7 @@ export const linkFields = ({
     {
       name: 'destinationType',
       type: 'select',
+      dbName: destinationDbName,
       defaultValue: allowNone ? 'none' : 'internal-path',
       options: destinationOptions,
       required: true,

@@ -1,30 +1,39 @@
-import Link from 'next/link'
+import PageHero from '@/frontend/components/PageHero'
+import { SocietyDirectory } from '@/frontend/components/societies/SocietyDirectory'
+import type { ReferenceContent, Society } from '@/payload-types'
 
-import type { Society } from '@/payload-types'
+export function SocietyIndexTemplate({
+  page,
+  societies,
+}: {
+  page: ReferenceContent['societiesPage']
+  societies: Society[]
+}) {
+  const description = page.introduction || undefined
+  const heading = page.heading || 'Student societies'
+  const [title, ...accentParts] = heading.split(' ')
 
-export function SocietyIndexTemplate({ societies }: { societies: Society[] }) {
   return (
-    <article className="society-index">
-      <header className="page-header">
-        <h1>Student societies</h1>
-      </header>
-      {societies.length ? (
-        <ul className="record-list society-list">
-          {societies.map((society) => (
-            <li key={society.id}>
-              <article className="society-summary">
-                <h2>
-                  <Link href={`/societies/${society.slug}`}>{society.name}</Link>
-                </h2>
-                <p>{society.category}</p>
-                {society.overview ? <p>{society.overview}</p> : null}
-              </article>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>No published societies are currently available.</p>
-      )}
+    <article className="min-h-screen bg-slate-50 transition-colors duration-300">
+      <PageHero
+        title={title}
+        accentTitle={accentParts.join(' ')}
+        description={description}
+        breadcrumbs={[{ label: 'Campus Life' }, { label: page.heading || 'Student Societies' }]}
+        heroImage="/campus-hero.webp"
+        heroImageAlt="Vibrant MSIT student societies and tech community"
+      />
+      <section className="py-8 sm:py-16 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto">
+          {societies.length ? (
+            <SocietyDirectory societies={societies} metrics={page.metrics || []} />
+          ) : (
+            <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center text-slate-500">
+              No published societies are currently available.
+            </p>
+          )}
+        </div>
+      </section>
     </article>
   )
 }

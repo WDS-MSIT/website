@@ -33,6 +33,13 @@ Delete or revise a preference when the user explicitly changes it. Keep this fil
 - Reason: A working path exposes integration problems early. Later passes can deepen authentication, persistence, storage, and other shared systems with evidence from real features.
 - Confirmed: 2026-10-26
 
+## Preserve approved reference designs
+
+- Instruction: When the user selects an existing frontend as the design to reproduce, copy its presentation and behavior without reinterpretation. Adapt routing, data access, and framework boundaries only. Ask before changing the layout, section order, assets, responsive rules, interactions, or visible states.
+- Applies when: Porting or rebuilding a page from `../msit-website-reference/`, the cloned reference repository, a supplied implementation, or another approved visual source.
+- Reason: A newly designed approximation can pass code checks while failing the requested visual result.
+- Confirmed: 2026-12-01
+
 ## Test failures with severe consequences
 
 - Instruction: Prefer a small test suite for failures that would cause data loss, security breaches, broken access boundaries, or unrecoverable behavior. Do not add tests for ordinary behavior that daily development will expose quickly.

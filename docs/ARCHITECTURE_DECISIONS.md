@@ -205,3 +205,43 @@ Use the Local API inside the application and use REST for external requests. Rec
 ### Verification
 
 Confirm that `src/payload.config.ts` disables GraphQL, the Next.js application has no GraphQL route, and `package.json` has no direct `graphql` dependency.
+
+## ADR-006: Port the reference design into the server-rendered Payload frontend
+
+- Status: accepted
+- Date: 2026-11-24
+- Amended: 2026-12-01
+- Supersedes: none
+- Related files: `../msit-website-reference/`, `src/app/(frontend)/`, `src/frontend/`, `src/globals/`, `src/seed/`
+
+### Context
+
+The imported `../msit-website-reference/` application is useful visual reference material, but it is a separate React Router prototype with local data, browser storage, invented content, and dependencies that are not part of the production application. The public website already runs through the Next.js App Router and reads Payload through the Local API.
+
+### Decision
+
+Keep `../msit-website-reference/` as non-runtime reference material while the design is ported in reviewable page phases. The production public site remains `src/app/(frontend)/` plus `src/frontend/`, with server-rendered content owned by Payload.
+
+Treat the reference implementation as the visual specification. Copy its component hierarchy, HTML structure, class names, CSS, assets, section order, responsive behavior, and interactions into the active frontend. Change only the framework and data boundaries. Replace React Router with Next.js routing, move Payload reads to the server, and pass a reference-shaped view model into the copied presentation.
+
+Do not approximate, simplify, substitute, or redesign the reference without explicit user approval. If the reference contains content that the CMS cannot express, add an explicit Payload field, update the source-backed seed, generate a migration, and render the field through the copied presentation. Seed uncertain claims with their source and an unreviewed state. Do not hardcode or silently discard them.
+
+Do not import modules from `../msit-website-reference/` into production code. Copy the required component into the active frontend so the reference remains immutable and the production component can use Next.js and Payload types.
+
+### Alternatives considered
+
+- Making the prototype the production router would discard the existing Next.js route tree and duplicate Payload client logic.
+- Rebuilding the look approximately without using the reference components would repeat prior visual drift.
+- Keeping prototype fallbacks in production would allow claims to appear outside Payload and outside editorial control.
+
+### Consequences
+
+The reference tree lives outside the Git repository. Each page phase must reconcile the copied presentation with CMS fields, source metadata, and a review state. If a prototype action lacks a production workflow, keep the copied control in a truthful disabled state or ask for a product decision. Do not remove the control without approval.
+
+The production frontend can keep its server-rendered Payload architecture without visual drift. A server-side adapter supplies the prop shape that the copied client or server component expects.
+
+### Verification
+
+Confirm that production imports do not point into `../msit-website-reference/` and that public routes render from `src/app/(frontend)/`. Run `pnpm lint`, `pnpm exec tsc --noEmit`, and the production build without compiling the reference tree.
+
+Compare copied markup, classes, styles, assets and interaction logic directly against the reference source. Record and obtain approval for intentional differences.

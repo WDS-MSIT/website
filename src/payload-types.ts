@@ -114,10 +114,18 @@ export interface Config {
   globals: {
     'site-settings': SiteSetting;
     homepage: Homepage;
+    'people-directory-page': PeopleDirectoryPage;
+    'facilities-page': FacilitiesPage;
+    'reference-content': ReferenceContent;
+    'virtual-tour-page': VirtualTourPage;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     homepage: HomepageSelect<false> | HomepageSelect<true>;
+    'people-directory-page': PeopleDirectoryPageSelect<false> | PeopleDirectoryPageSelect<true>;
+    'facilities-page': FacilitiesPageSelect<false> | FacilitiesPageSelect<true>;
+    'reference-content': ReferenceContentSelect<false> | ReferenceContentSelect<true>;
+    'virtual-tour-page': VirtualTourPageSelect<false> | VirtualTourPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -194,8 +202,230 @@ export interface Page {
    */
   summary?: string | null;
   content?:
-    | (RichTextBlock | CalloutBlock | LinkListBlock | DocumentListBlock | PageMediaBlock | TableBlock | EmbedBlock)[]
+    | (
+        | RichTextBlock
+        | CalloutBlock
+        | LinkListBlock
+        | DocumentListBlock
+        | PageMediaBlock
+        | TableBlock
+        | EmbedBlock
+        | RichHtmlBlock
+      )[]
     | null;
+  /**
+   * Content imported from the redesign reference and kept separate from normalized legacy content during review.
+   */
+  referencePresentation?: {
+    category?: string | null;
+    subtitle?: string | null;
+    seoDescription?: string | null;
+    layout?: ('sidebar' | 'full') | null;
+    statsStrip?: boolean | null;
+    legacyHeroImageUrl?: string | null;
+    heroImageAlt?: string | null;
+    sidebarHtml?: string | null;
+    metrics?:
+      | {
+          value: string;
+          label: string;
+          url?: string | null;
+          description?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    bulletPoints?:
+      | {
+          label: string;
+          detail?: string | null;
+          url?: string | null;
+          actionText?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    faqs?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+    content?:
+      | (
+          | RichTextBlock
+          | CalloutBlock
+          | LinkListBlock
+          | DocumentListBlock
+          | PageMediaBlock
+          | TableBlock
+          | EmbedBlock
+          | RichHtmlBlock
+        )[]
+      | null;
+    teamMembers?:
+      | {
+          memberKey?: string | null;
+          name: string;
+          role: string;
+          department: string;
+          section: 'teacher' | 'student';
+          img: string;
+          bio: string;
+          qualifications: string;
+          experience: string;
+          contributions?:
+            | {
+                label: string;
+                id?: string | null;
+              }[]
+            | null;
+          email?: string | null;
+          linkedin?: string | null;
+          github?: string | null;
+          portfolio?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    brochureData?: {
+      session?: string | null;
+      cetCodeNote?: string | null;
+      portalUrl?: string | null;
+      advisoryNote?: string | null;
+      latestTitle?: string | null;
+      latestSummary?: string | null;
+      latestPdfUrl?: string | null;
+      features?:
+        | {
+            title: string;
+            anchor: string;
+            badge?: string | null;
+            isInternal?: boolean | null;
+            id?: string | null;
+          }[]
+        | null;
+      cutoffData?:
+        | {
+            branch: string;
+            code: string;
+            shift: string;
+            intake: string;
+            delhiOpening: string;
+            delhiClosing: string;
+            outsideOpening: string;
+            outsideClosing: string;
+            topRecruiter?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      olderBrochures?:
+        | {
+            year?: string | null;
+            label: string;
+            title?: string | null;
+            description?: string | null;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    fees?: {
+      portalUrl?: string | null;
+      noticePdfUrl?: string | null;
+      sessionNote?: string | null;
+      paymentNote?: string | null;
+      annualFees?:
+        | {
+            yearLabel: string;
+            heading: string;
+            amount: string;
+            details?: string | null;
+            lineItems?:
+              | {
+                  label: string;
+                  amount: string;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+          }[]
+        | null;
+      refundIntro?: string | null;
+      refundTiers?:
+        | {
+            timing: string;
+            deduction: string;
+            details?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      refundFootnote?: string | null;
+      refundSteps?:
+        | {
+            step: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    catalog?: {
+      overview?: string | null;
+      policyNotes?:
+        | {
+            title: string;
+            body: string;
+            iconName?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      publications?:
+        | {
+            slugId?: string | null;
+            title: string;
+            department: string;
+            category: 'College Level' | 'Departmental';
+            type: 'Magazine' | 'Newsletter';
+            frequency?: string | null;
+            description: string;
+            iconName?:
+              | (
+                  | 'BookOpen'
+                  | 'Building2'
+                  | 'Cpu'
+                  | 'Globe'
+                  | 'Radio'
+                  | 'Sparkles'
+                  | 'FileText'
+                  | 'Briefcase'
+                  | 'PenTool'
+                )
+              | null;
+            colorClass?: string | null;
+            popularity?: number | null;
+            addedDate?: string | null;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+      previousIssues?:
+        | {
+            year?: string | null;
+            title: string;
+            volume?: string | null;
+            description?: string | null;
+            url: string;
+            id?: string | null;
+          }[]
+        | null;
+    };
+    sourceProfile?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   reviewStatus: 'unreviewed' | 'needs-confirmation' | 'verified' | 'rejected';
   /**
    * The corresponding path on the previous website.
@@ -444,6 +674,23 @@ export interface EmbedBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichHtmlBlock".
+ */
+export interface RichHtmlBlock {
+  /**
+   * Optional editorial section label.
+   */
+  heading?: string | null;
+  /**
+   * Curated HTML section preserving prototype layout, cards, and h3 TOC headings.
+   */
+  html: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'rich-html';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "programmes".
  */
 export interface Programme {
@@ -474,6 +721,17 @@ export interface Programme {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Short homepage and listing-card description.
+   */
+  cardDescription?: string | null;
+  establishedYear?: number | null;
+  specializations?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Keep historical intake claims as separate rows instead of overwriting them.
    */
@@ -706,6 +964,33 @@ export interface Person {
   email?: string | null;
   phone?: string | null;
   biography?: string | null;
+  researchInterests?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  coursesTaught?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  profileMetrics?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  profileLinks?:
+    | {
+        label: string;
+        url: string;
+        type?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   photo?: (number | null) | Media;
   /**
    * Temporary source image until it is reviewed and migrated into Media.
@@ -857,6 +1142,115 @@ export interface Society {
    */
   overview?: string | null;
   /**
+   * Public filter label shown in the student societies directory.
+   */
+  directoryCategory?: string | null;
+  /**
+   * Show the Flagship badge and place this society first in the directory.
+   */
+  featuredInDirectory?: boolean | null;
+  tagline?: string | null;
+  shortName?: string | null;
+  logoText?: string | null;
+  logoSymbol?: string | null;
+  departmentScope?: string | null;
+  location?: string | null;
+  officeRoom?: string | null;
+  detailedAbout?: string | null;
+  membership?: string | null;
+  memberCountLabel?: string | null;
+  mission?: string | null;
+  vision?: string | null;
+  objectives?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  whatWeDo?:
+    | {
+        title: string;
+        description: string;
+        icon?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  programme?: {
+    upcoming?: {
+      title?: string | null;
+      date?: string | null;
+      time?: string | null;
+      location?: string | null;
+      description?: string | null;
+    };
+    past?:
+      | {
+          title: string;
+          date?: string | null;
+          legacyImageUrl?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  achievements?:
+    | {
+        title: string;
+        description: string;
+        icon?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  projects?:
+    | {
+        title: string;
+        description: string;
+        icon?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  resources?:
+    | {
+        title: string;
+        description: string;
+        icon?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  coreTeam?:
+    | {
+        name: string;
+        legacyImageUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  coreTeamCountLabel?: string | null;
+  faqs?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  recruitment?: {
+    isOpen?: boolean | null;
+    badge?: string | null;
+    title?: string | null;
+    description?: string | null;
+    url?: string | null;
+  };
+  /**
+   * Complete imported reference profile retained until every section has a dedicated field.
+   */
+  referenceProfile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
    * Full society profile from the source page.
    */
   description?: {
@@ -889,6 +1283,7 @@ export interface Society {
         designation?: string | null;
         department?: string | null;
         email?: string | null;
+        legacyImageUrl?: string | null;
         person?: (number | null) | Person;
         id?: string | null;
       }[]
@@ -905,6 +1300,7 @@ export interface Society {
         department?: string | null;
         email?: string | null;
         phone?: string | null;
+        legacyImageUrl?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -940,6 +1336,8 @@ export interface Society {
       }[]
     | null;
   logo?: (number | null) | Media;
+  legacyLogoUrl?: string | null;
+  legacyHeroImageUrl?: string | null;
   gallery?:
     | {
         image: number | Media;
@@ -953,6 +1351,8 @@ export interface Society {
   legacyImages?:
     | {
         url: string;
+        caption?: string | null;
+        category?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -973,6 +1373,56 @@ export interface Committee {
   id: number;
   name: string;
   slug: string;
+  category?: string | null;
+  subtitle?: string | null;
+  legacyHeroImageUrl?: string | null;
+  heroImageAlt?: string | null;
+  metrics?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  referenceSections?:
+    | {
+        heading: string;
+        content: string;
+        id?: string | null;
+      }[]
+    | null;
+  formDefinitions?:
+    | {
+        title: string;
+        fields?:
+          | {
+              label: string;
+              inputType?: string | null;
+              required?: boolean | null;
+              options?:
+                | {
+                    label: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Complete imported reference page retained while its content is normalized into editable fields.
+   */
+  referenceProfile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   members?:
     | {
         person?: (number | null) | Person;
@@ -994,6 +1444,7 @@ export interface Committee {
   sourceUrl?: string | null;
   sourceSnapshotFile?: string | null;
   legacyPath?: string | null;
+  reviewStatus: 'unreviewed' | 'needs-confirmation' | 'verified' | 'rejected';
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1118,6 +1569,40 @@ export interface Update {
    * Short listing and sharing summary. Do not duplicate the full body.
    */
   excerpt?: string | null;
+  referenceLabel?: string | null;
+  legacyThumbnailUrl?: string | null;
+  contentSections?:
+    | {
+        heading: string;
+        content?: string | null;
+        items?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  relatedLinks?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Complete imported reference article retained while its content is normalized into editable fields.
+   */
+  referenceProfile?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   body?: {
     root: {
       type: string;
@@ -1156,6 +1641,7 @@ export interface Update {
     | {
         label: string;
         url: string;
+        size?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -1363,6 +1849,205 @@ export interface PagesSelect<T extends boolean = true> {
         media?: T | PageMediaBlockSelect<T>;
         table?: T | TableBlockSelect<T>;
         embed?: T | EmbedBlockSelect<T>;
+        'rich-html'?: T | RichHtmlBlockSelect<T>;
+      };
+  referencePresentation?:
+    | T
+    | {
+        category?: T;
+        subtitle?: T;
+        seoDescription?: T;
+        layout?: T;
+        statsStrip?: T;
+        legacyHeroImageUrl?: T;
+        heroImageAlt?: T;
+        sidebarHtml?: T;
+        metrics?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              url?: T;
+              description?: T;
+              id?: T;
+            };
+        bulletPoints?:
+          | T
+          | {
+              label?: T;
+              detail?: T;
+              url?: T;
+              actionText?: T;
+              id?: T;
+            };
+        faqs?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        content?:
+          | T
+          | {
+              'rich-text'?: T | RichTextBlockSelect<T>;
+              callout?: T | CalloutBlockSelect<T>;
+              'link-list'?: T | LinkListBlockSelect<T>;
+              'document-list'?: T | DocumentListBlockSelect<T>;
+              media?: T | PageMediaBlockSelect<T>;
+              table?: T | TableBlockSelect<T>;
+              embed?: T | EmbedBlockSelect<T>;
+              'rich-html'?: T | RichHtmlBlockSelect<T>;
+            };
+        teamMembers?:
+          | T
+          | {
+              memberKey?: T;
+              name?: T;
+              role?: T;
+              department?: T;
+              section?: T;
+              img?: T;
+              bio?: T;
+              qualifications?: T;
+              experience?: T;
+              contributions?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              email?: T;
+              linkedin?: T;
+              github?: T;
+              portfolio?: T;
+              id?: T;
+            };
+        brochureData?:
+          | T
+          | {
+              session?: T;
+              cetCodeNote?: T;
+              portalUrl?: T;
+              advisoryNote?: T;
+              latestTitle?: T;
+              latestSummary?: T;
+              latestPdfUrl?: T;
+              features?:
+                | T
+                | {
+                    title?: T;
+                    anchor?: T;
+                    badge?: T;
+                    isInternal?: T;
+                    id?: T;
+                  };
+              cutoffData?:
+                | T
+                | {
+                    branch?: T;
+                    code?: T;
+                    shift?: T;
+                    intake?: T;
+                    delhiOpening?: T;
+                    delhiClosing?: T;
+                    outsideOpening?: T;
+                    outsideClosing?: T;
+                    topRecruiter?: T;
+                    id?: T;
+                  };
+              olderBrochures?:
+                | T
+                | {
+                    year?: T;
+                    label?: T;
+                    title?: T;
+                    description?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
+        fees?:
+          | T
+          | {
+              portalUrl?: T;
+              noticePdfUrl?: T;
+              sessionNote?: T;
+              paymentNote?: T;
+              annualFees?:
+                | T
+                | {
+                    yearLabel?: T;
+                    heading?: T;
+                    amount?: T;
+                    details?: T;
+                    lineItems?:
+                      | T
+                      | {
+                          label?: T;
+                          amount?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              refundIntro?: T;
+              refundTiers?:
+                | T
+                | {
+                    timing?: T;
+                    deduction?: T;
+                    details?: T;
+                    id?: T;
+                  };
+              refundFootnote?: T;
+              refundSteps?:
+                | T
+                | {
+                    step?: T;
+                    id?: T;
+                  };
+            };
+        catalog?:
+          | T
+          | {
+              overview?: T;
+              policyNotes?:
+                | T
+                | {
+                    title?: T;
+                    body?: T;
+                    iconName?: T;
+                    id?: T;
+                  };
+              publications?:
+                | T
+                | {
+                    slugId?: T;
+                    title?: T;
+                    department?: T;
+                    category?: T;
+                    type?: T;
+                    frequency?: T;
+                    description?: T;
+                    iconName?: T;
+                    colorClass?: T;
+                    popularity?: T;
+                    addedDate?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              previousIssues?:
+                | T
+                | {
+                    year?: T;
+                    title?: T;
+                    volume?: T;
+                    description?: T;
+                    url?: T;
+                    id?: T;
+                  };
+            };
+        sourceProfile?: T;
       };
   reviewStatus?: T;
   legacyPath?: T;
@@ -1480,6 +2165,16 @@ export interface EmbedBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RichHtmlBlock_select".
+ */
+export interface RichHtmlBlockSelect<T extends boolean = true> {
+  heading?: T;
+  html?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "departments_select".
  */
 export interface DepartmentsSelect<T extends boolean = true> {
@@ -1514,6 +2209,14 @@ export interface ProgrammesSelect<T extends boolean = true> {
   department?: T;
   durationYears?: T;
   description?: T;
+  cardDescription?: T;
+  establishedYear?: T;
+  specializations?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
   intakes?:
     | T
     | {
@@ -1648,6 +2351,33 @@ export interface PeopleSelect<T extends boolean = true> {
   email?: T;
   phone?: T;
   biography?: T;
+  researchInterests?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  coursesTaught?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  profileMetrics?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  profileLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        type?: T;
+        id?: T;
+      };
   photo?: T;
   legacyPhotoUrl?: T;
   detailedProfile?: T;
@@ -1773,6 +2503,45 @@ export interface EventsSelect<T extends boolean = true> {
 export interface CommitteesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  category?: T;
+  subtitle?: T;
+  legacyHeroImageUrl?: T;
+  heroImageAlt?: T;
+  metrics?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  referenceSections?:
+    | T
+    | {
+        heading?: T;
+        content?: T;
+        id?: T;
+      };
+  formDefinitions?:
+    | T
+    | {
+        title?: T;
+        fields?:
+          | T
+          | {
+              label?: T;
+              inputType?: T;
+              required?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  referenceProfile?: T;
   members?:
     | T
     | {
@@ -1794,6 +2563,7 @@ export interface CommitteesSelect<T extends boolean = true> {
   sourceUrl?: T;
   sourceSnapshotFile?: T;
   legacyPath?: T;
+  reviewStatus?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1866,6 +2636,104 @@ export interface SocietiesSelect<T extends boolean = true> {
   slug?: T;
   category?: T;
   overview?: T;
+  directoryCategory?: T;
+  featuredInDirectory?: T;
+  tagline?: T;
+  shortName?: T;
+  logoText?: T;
+  logoSymbol?: T;
+  departmentScope?: T;
+  location?: T;
+  officeRoom?: T;
+  detailedAbout?: T;
+  membership?: T;
+  memberCountLabel?: T;
+  mission?: T;
+  vision?: T;
+  objectives?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  whatWeDo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        id?: T;
+      };
+  programme?:
+    | T
+    | {
+        upcoming?:
+          | T
+          | {
+              title?: T;
+              date?: T;
+              time?: T;
+              location?: T;
+              description?: T;
+            };
+        past?:
+          | T
+          | {
+              title?: T;
+              date?: T;
+              legacyImageUrl?: T;
+              id?: T;
+            };
+      };
+  achievements?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        id?: T;
+      };
+  projects?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        id?: T;
+      };
+  resources?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        icon?: T;
+        id?: T;
+      };
+  coreTeam?:
+    | T
+    | {
+        name?: T;
+        legacyImageUrl?: T;
+        id?: T;
+      };
+  coreTeamCountLabel?: T;
+  faqs?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  recruitment?:
+    | T
+    | {
+        isOpen?: T;
+        badge?: T;
+        title?: T;
+        description?: T;
+        url?: T;
+      };
+  referenceProfile?: T;
   description?: T;
   foundedOn?: T;
   foundedYear?: T;
@@ -1877,6 +2745,7 @@ export interface SocietiesSelect<T extends boolean = true> {
         designation?: T;
         department?: T;
         email?: T;
+        legacyImageUrl?: T;
         person?: T;
         id?: T;
       };
@@ -1890,6 +2759,7 @@ export interface SocietiesSelect<T extends boolean = true> {
         department?: T;
         email?: T;
         phone?: T;
+        legacyImageUrl?: T;
         id?: T;
       };
   contact?:
@@ -1920,6 +2790,8 @@ export interface SocietiesSelect<T extends boolean = true> {
         id?: T;
       };
   logo?: T;
+  legacyLogoUrl?: T;
+  legacyHeroImageUrl?: T;
   gallery?:
     | T
     | {
@@ -1931,6 +2803,8 @@ export interface SocietiesSelect<T extends boolean = true> {
     | T
     | {
         url?: T;
+        caption?: T;
+        category?: T;
         id?: T;
       };
   sortOrder?: T;
@@ -1951,6 +2825,29 @@ export interface UpdatesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   excerpt?: T;
+  referenceLabel?: T;
+  legacyThumbnailUrl?: T;
+  contentSections?:
+    | T
+    | {
+        heading?: T;
+        content?: T;
+        items?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  relatedLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  referenceProfile?: T;
   body?: T;
   publicationDate?: T;
   expiryDate?: T;
@@ -1961,6 +2858,7 @@ export interface UpdatesSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        size?: T;
         id?: T;
       };
   externalLink?: T;
@@ -2044,6 +2942,10 @@ export interface SiteSetting {
   affiliationSummary?: string | null;
   address?: string | null;
   /**
+   * Optional public map destination for the address.
+   */
+  addressMapUrl?: string | null;
+  /**
    * Public contact lines such as reception, placement cell and email.
    */
   contactLines?:
@@ -2076,7 +2978,7 @@ export interface SiteSetting {
       }[]
     | null;
   /**
-   * The main site navigation, in display order.
+   * Compact links shown beside the institute identity.
    */
   primaryLinks?:
     | {
@@ -2118,6 +3020,39 @@ export interface SiteSetting {
       }[]
     | null;
   /**
+   * Ungrouped links shown after the main navigation groups.
+   */
+  topLinks?:
+    | {
+        label: string;
+        destinationType: 'page' | 'internal-path' | 'external-url' | 'document';
+        page?: (number | null) | Page;
+        /**
+         * A site path beginning with /, such as /contact.
+         */
+        internalPath?: string | null;
+        externalUrl?: string | null;
+        document?: (number | null) | Document;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Optional emphasized action shown in the header.
+   */
+  headerAction: {
+    label: string;
+    destinationType: 'none' | 'page' | 'internal-path' | 'external-url' | 'document';
+    page?: (number | null) | Page;
+    /**
+     * A site path beginning with /, such as /contact.
+     */
+    internalPath?: string | null;
+    externalUrl?: string | null;
+    document?: (number | null) | Document;
+    openInNewTab?: boolean | null;
+  };
+  /**
    * Short site-wide messages. The frontend chooses how to present them.
    */
   announcements?:
@@ -2135,11 +3070,80 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  footerTagline?: string | null;
   /**
    * Copyright or institutional text. The frontend supplies the current year.
    */
   footerText?: string | null;
+  footerColumns?:
+    | {
+        label: string;
+        links?:
+          | {
+              label: string;
+              destinationType: 'page' | 'internal-path' | 'external-url' | 'document';
+              page?: (number | null) | Page;
+              /**
+               * A site path beginning with /, such as /contact.
+               */
+              internalPath?: string | null;
+              externalUrl?: string | null;
+              document?: (number | null) | Document;
+              openInNewTab?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Legacy flat footer links retained for migration compatibility.
+   */
   footerLinks?:
+    | {
+        label: string;
+        destinationType: 'page' | 'internal-path' | 'external-url' | 'document';
+        page?: (number | null) | Page;
+        /**
+         * A site path beginning with /, such as /contact.
+         */
+        internalPath?: string | null;
+        externalUrl?: string | null;
+        document?: (number | null) | Document;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  socialLinks?:
+    | {
+        platform: 'facebook' | 'instagram' | 'linkedin' | 'x' | 'youtube';
+        label: string;
+        destinationType: 'page' | 'internal-path' | 'external-url' | 'document';
+        page?: (number | null) | Page;
+        /**
+         * A site path beginning with /, such as /contact.
+         */
+        internalPath?: string | null;
+        externalUrl?: string | null;
+        document?: (number | null) | Document;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  publicationLink: {
+    label: string;
+    destinationType: 'none' | 'page' | 'internal-path' | 'external-url' | 'document';
+    page?: (number | null) | Page;
+    /**
+     * A site path beginning with /, such as /contact.
+     */
+    internalPath?: string | null;
+    externalUrl?: string | null;
+    document?: (number | null) | Document;
+    openInNewTab?: boolean | null;
+  };
+  footerDisclaimer?: string | null;
+  legalLinks?:
     | {
         label: string;
         destinationType: 'page' | 'internal-path' | 'external-url' | 'document';
@@ -2168,12 +3172,22 @@ export interface SiteSetting {
 export interface Homepage {
   id: number;
   heading: string;
+  heroImage?: (number | null) | Media;
+  /**
+   * Temporary hero image URL until the asset is migrated into Media.
+   */
+  legacyHeroImageUrl?: string | null;
+  /**
+   * Describe the hero image for visitors using assistive technology.
+   */
+  heroImageAlt: string;
   /**
    * Ordered homepage highlights. Use Media after assets are migrated.
    */
   heroSlides?:
     | {
         caption: string;
+        sourceLabel?: string | null;
         image?: (number | null) | Media;
         /**
          * Temporary source URL until the image is migrated into Media.
@@ -2191,6 +3205,67 @@ export interface Homepage {
         id?: string | null;
       }[]
     | null;
+  advantageSection: {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    watermark?: string | null;
+    features?:
+      | {
+          icon: 'globe' | 'idea' | 'target';
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+    annotation?: string | null;
+    cardActionLabel: string;
+  };
+  programmesSection: {
+    eyebrow: string;
+    heading: string;
+    introduction: string;
+    selectionMode: 'all' | 'manual';
+    selectedProgrammes?: (number | Programme)[] | null;
+    intakeSummary: string;
+    foundationLink: {
+      label: string;
+      destinationType: 'none' | 'page' | 'internal-path' | 'external-url' | 'document';
+      page?: (number | null) | Page;
+      /**
+       * A site path beginning with /, such as /contact.
+       */
+      internalPath?: string | null;
+      externalUrl?: string | null;
+      document?: (number | null) | Document;
+      openInNewTab?: boolean | null;
+    };
+  };
+  placementsSection: {
+    eyebrow: string;
+    heading: string;
+    introduction: string;
+    selectionMode: 'latest' | 'manual';
+    itemLimit?: number | null;
+    /**
+     * Order these years as they should appear on the homepage.
+     */
+    selectedPlacementYears?: (number | PlacementYear)[] | null;
+    viewAllLink: {
+      label: string;
+      destinationType: 'none' | 'page' | 'internal-path' | 'external-url' | 'document';
+      page?: (number | null) | Page;
+      /**
+       * A site path beginning with /, such as /contact.
+       */
+      internalPath?: string | null;
+      externalUrl?: string | null;
+      document?: (number | null) | Document;
+      openInNewTab?: boolean | null;
+    };
+  };
+  updatesHeading: string;
+  updatesIntroduction?: string | null;
   /**
    * Homepage feeds such as Latest News, Achievements and Notices.
    */
@@ -2211,8 +3286,39 @@ export interface Homepage {
         id?: string | null;
       }[]
     | null;
-  campusTour?: {
+  alumniSection?: {
+    eyebrow?: string | null;
     heading?: string | null;
+    introduction?: string | null;
+    reviewStatus?: ('unreviewed' | 'needs-confirmation' | 'verified' | 'rejected') | null;
+    sourceSnapshotFile?: string | null;
+    profiles?:
+      | {
+          name: string;
+          year?: string | null;
+          batch?: string | null;
+          major?: string | null;
+          role?: string | null;
+          company?: string | null;
+          location?: string | null;
+          photo?: (number | null) | Media;
+          legacyImageUrl?: string | null;
+          quote: string;
+          adviceForJuniors?: string | null;
+          skills?: string[] | null;
+          socials?: {
+            linkedin?: string | null;
+            github?: string | null;
+            email?: string | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  campusTour: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    introduction?: string | null;
     /**
      * The current site uses a YouTube embed.
      */
@@ -2220,18 +3326,422 @@ export interface Homepage {
     gallery?:
       | {
           caption?: string | null;
+          /**
+           * Short editorial grouping such as Campus, Academics, or Events.
+           */
+          category?: string | null;
+          description?: string | null;
           image?: (number | null) | Media;
           /**
            * Temporary source URL until the image is migrated into Media.
            */
           legacyImageUrl?: string | null;
+          destinationType: 'none' | 'page' | 'internal-path' | 'external-url' | 'document';
+          page?: (number | null) | Page;
+          /**
+           * A site path beginning with /, such as /contact.
+           */
+          internalPath?: string | null;
+          externalUrl?: string | null;
+          document?: (number | null) | Document;
+          openInNewTab?: boolean | null;
           id?: string | null;
         }[]
       | null;
+    cta: {
+      eyebrow?: string | null;
+      heading?: string | null;
+      body?: string | null;
+      primary: {
+        label: string;
+        destinationType: 'none' | 'page' | 'internal-path' | 'external-url' | 'document';
+        page?: (number | null) | Page;
+        /**
+         * A site path beginning with /, such as /contact.
+         */
+        internalPath?: string | null;
+        externalUrl?: string | null;
+        document?: (number | null) | Document;
+        openInNewTab?: boolean | null;
+      };
+      secondary: {
+        label: string;
+        destinationType: 'none' | 'page' | 'internal-path' | 'external-url' | 'document';
+        page?: (number | null) | Page;
+        /**
+         * A site path beginning with /, such as /contact.
+         */
+        internalPath?: string | null;
+        externalUrl?: string | null;
+        document?: (number | null) | Document;
+        openInNewTab?: boolean | null;
+      };
+    };
   };
   reviewStatus: 'unreviewed' | 'needs-confirmation' | 'verified' | 'rejected';
   sourceUrl?: string | null;
   sourceSnapshotFile?: string | null;
+  sourceReferences?:
+    | {
+        label: string;
+        url: string;
+        snapshotFile: string;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people-directory-page".
+ */
+export interface PeopleDirectoryPage {
+  id: number;
+  eyebrow: string;
+  heading: string;
+  introduction: string;
+  heroImage?: (number | null) | Media;
+  /**
+   * Temporary hero image URL until the asset is migrated into Media.
+   */
+  legacyHeroImageUrl?: string | null;
+  heroImageAlt: string;
+  /**
+   * Directory-level claims from the design source. Keep their review status visible until they are confirmed.
+   */
+  metrics?:
+    | {
+        value: string;
+        label: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  reviewStatus: 'unreviewed' | 'needs-confirmation' | 'verified' | 'rejected';
+  sourceReferences?:
+    | {
+        label: string;
+        url: string;
+        snapshotFile: string;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "facilities-page".
+ */
+export interface FacilitiesPage {
+  id: number;
+  eyebrow: string;
+  heading: string;
+  introduction: string;
+  legacyHeroImageUrl?: string | null;
+  heroImageAlt: string;
+  metrics?:
+    | {
+        value: string;
+        label: string;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  campusHighlights?:
+    | {
+        title: string;
+        category: string;
+        description: string;
+        legacyImageUrl?: string | null;
+        facts?:
+          | {
+              label: string;
+              value: string;
+              id?: string | null;
+            }[]
+          | null;
+        features?:
+          | {
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  partnerships?:
+    | {
+        partner: string;
+        mouDate: string;
+        expiryDate: string;
+        beneficiaries: string;
+        domain: string;
+        status: 'active' | 'in-process';
+        id?: string | null;
+      }[]
+    | null;
+  reviewStatus: 'unreviewed' | 'needs-confirmation' | 'verified' | 'rejected';
+  sourceReferences?:
+    | {
+        label: string;
+        url: string;
+        snapshotFile: string;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reference-content".
+ */
+export interface ReferenceContent {
+  id: number;
+  placementsPage: {
+    eyebrow: string;
+    heading: string;
+    introduction: string;
+    legacyHeroImageUrl?: string | null;
+    trainingIntroduction?: string | null;
+    committeeIntroduction?: string | null;
+    recordsIntroduction?: string | null;
+    metrics?:
+      | {
+          value: string;
+          label: string;
+          note?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    recruiters?:
+      | {
+          name: string;
+          category: string;
+          legacyLogoUrl?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    trainingPrograms?:
+      | {
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+    policies?:
+      | {
+          title: string;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+    committeeMembers?:
+      | {
+          name: string;
+          role: string;
+          unit?: string | null;
+          group?: ('leadership' | 'convener') | null;
+          id?: string | null;
+        }[]
+      | null;
+    facultyCoordinators?:
+      | {
+          name: string;
+          branch: string;
+          id?: string | null;
+        }[]
+      | null;
+    contact?: {
+      heading?: string | null;
+      description?: string | null;
+      phone?: string | null;
+      email?: string | null;
+    };
+  };
+  eventsPage: {
+    eyebrow: string;
+    heading: string;
+    introduction: string;
+    festivals?:
+      | {
+          title: string;
+          kind: string;
+          date: string;
+          place: string;
+          description: string;
+          items?:
+            | {
+                title: string;
+                description?: string | null;
+                tag?: string | null;
+                externalUrl?: string | null;
+                id?: string | null;
+              }[]
+            | null;
+          registrationNote?: string | null;
+          registrationEnabled?: boolean | null;
+          form?:
+            | {
+                label: string;
+                inputType?: ('text' | 'email' | 'select') | null;
+                validationNote?: string | null;
+                choices?:
+                  | {
+                      label: string;
+                      id?: string | null;
+                    }[]
+                  | null;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  societiesPage: {
+    eyebrow: string;
+    heading: string;
+    introduction: string;
+    metrics?:
+      | {
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Complete placement-page prototype content awaiting structured normalization.
+   */
+  placements?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Complete festival and registration prototype content awaiting structured normalization.
+   */
+  events?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Complete society prototype catalog retained alongside structured Society fields.
+   */
+  societies?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  reviewStatus: 'unreviewed' | 'needs-confirmation' | 'verified' | 'rejected';
+  sourceReferences?:
+    | {
+        label: string;
+        url: string;
+        snapshotFile: string;
+        id?: string | null;
+      }[]
+    | null;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "virtual-tour-page".
+ */
+export interface VirtualTourPage {
+  id: number;
+  eyebrow: string;
+  heading: string;
+  introduction: string;
+  metrics?:
+    | {
+        value: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  categories?:
+    | {
+        key: string;
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  locations?:
+    | {
+        key: string;
+        title: string;
+        category: string;
+        description: string;
+        highlights?:
+          | {
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        legacyImageUrl: string;
+        legacyPanoramaUrl?: string | null;
+        mediaType?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  archiveCategories?:
+    | {
+        key: string;
+        name: string;
+        shortName?: string | null;
+        description?: string | null;
+        count?: number | null;
+        legacyPreviewUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  archivePhotos?:
+    | {
+        key: string;
+        title: string;
+        description?: string | null;
+        categoryKey: string;
+        categoryName?: string | null;
+        categoryShortName?: string | null;
+        resolution?: string | null;
+        legacyImageUrl: string;
+        id?: string | null;
+      }[]
+    | null;
+  visitHeading?: string | null;
+  visitDescription?: string | null;
+  visitPath?: string | null;
+  reviewStatus: 'unreviewed' | 'needs-confirmation' | 'verified' | 'rejected';
+  sourceReferences?:
+    | {
+        label: string;
+        snapshotFile: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2246,6 +3756,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   legacyLogoUrl?: T;
   affiliationSummary?: T;
   address?: T;
+  addressMapUrl?: T;
   contactLines?:
     | T
     | {
@@ -2296,6 +3807,29 @@ export interface SiteSettingsSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  topLinks?:
+    | T
+    | {
+        label?: T;
+        destinationType?: T;
+        page?: T;
+        internalPath?: T;
+        externalUrl?: T;
+        document?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  headerAction?:
+    | T
+    | {
+        label?: T;
+        destinationType?: T;
+        page?: T;
+        internalPath?: T;
+        externalUrl?: T;
+        document?: T;
+        openInNewTab?: T;
+      };
   announcements?:
     | T
     | {
@@ -2308,8 +3842,64 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         openInNewTab?: T;
         id?: T;
       };
+  footerTagline?: T;
   footerText?: T;
+  footerColumns?:
+    | T
+    | {
+        label?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              destinationType?: T;
+              page?: T;
+              internalPath?: T;
+              externalUrl?: T;
+              document?: T;
+              openInNewTab?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   footerLinks?:
+    | T
+    | {
+        label?: T;
+        destinationType?: T;
+        page?: T;
+        internalPath?: T;
+        externalUrl?: T;
+        document?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        label?: T;
+        destinationType?: T;
+        page?: T;
+        internalPath?: T;
+        externalUrl?: T;
+        document?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  publicationLink?:
+    | T
+    | {
+        label?: T;
+        destinationType?: T;
+        page?: T;
+        internalPath?: T;
+        externalUrl?: T;
+        document?: T;
+        openInNewTab?: T;
+      };
+  footerDisclaimer?: T;
+  legalLinks?:
     | T
     | {
         label?: T;
@@ -2335,10 +3925,14 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  */
 export interface HomepageSelect<T extends boolean = true> {
   heading?: T;
+  heroImage?: T;
+  legacyHeroImageUrl?: T;
+  heroImageAlt?: T;
   heroSlides?:
     | T
     | {
         caption?: T;
+        sourceLabel?: T;
         image?: T;
         legacyImageUrl?: T;
         destinationType?: T;
@@ -2349,6 +3943,68 @@ export interface HomepageSelect<T extends boolean = true> {
         openInNewTab?: T;
         id?: T;
       };
+  advantageSection?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        watermark?: T;
+        features?:
+          | T
+          | {
+              icon?: T;
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        annotation?: T;
+        cardActionLabel?: T;
+      };
+  programmesSection?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        introduction?: T;
+        selectionMode?: T;
+        selectedProgrammes?: T;
+        intakeSummary?: T;
+        foundationLink?:
+          | T
+          | {
+              label?: T;
+              destinationType?: T;
+              page?: T;
+              internalPath?: T;
+              externalUrl?: T;
+              document?: T;
+              openInNewTab?: T;
+            };
+      };
+  placementsSection?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        introduction?: T;
+        selectionMode?: T;
+        itemLimit?: T;
+        selectedPlacementYears?: T;
+        viewAllLink?:
+          | T
+          | {
+              label?: T;
+              destinationType?: T;
+              page?: T;
+              internalPath?: T;
+              externalUrl?: T;
+              document?: T;
+              openInNewTab?: T;
+            };
+      };
+  updatesHeading?: T;
+  updatesIntroduction?: T;
   updateSections?:
     | T
     | {
@@ -2360,23 +4016,425 @@ export interface HomepageSelect<T extends boolean = true> {
         viewAllPath?: T;
         id?: T;
       };
+  alumniSection?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        introduction?: T;
+        reviewStatus?: T;
+        sourceSnapshotFile?: T;
+        profiles?:
+          | T
+          | {
+              name?: T;
+              year?: T;
+              batch?: T;
+              major?: T;
+              role?: T;
+              company?: T;
+              location?: T;
+              photo?: T;
+              legacyImageUrl?: T;
+              quote?: T;
+              adviceForJuniors?: T;
+              skills?: T;
+              socials?:
+                | T
+                | {
+                    linkedin?: T;
+                    github?: T;
+                    email?: T;
+                  };
+              id?: T;
+            };
+      };
   campusTour?:
     | T
     | {
+        eyebrow?: T;
         heading?: T;
+        introduction?: T;
         videoUrl?: T;
         gallery?:
           | T
           | {
               caption?: T;
+              category?: T;
+              description?: T;
               image?: T;
               legacyImageUrl?: T;
+              destinationType?: T;
+              page?: T;
+              internalPath?: T;
+              externalUrl?: T;
+              document?: T;
+              openInNewTab?: T;
               id?: T;
+            };
+        cta?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              body?: T;
+              primary?:
+                | T
+                | {
+                    label?: T;
+                    destinationType?: T;
+                    page?: T;
+                    internalPath?: T;
+                    externalUrl?: T;
+                    document?: T;
+                    openInNewTab?: T;
+                  };
+              secondary?:
+                | T
+                | {
+                    label?: T;
+                    destinationType?: T;
+                    page?: T;
+                    internalPath?: T;
+                    externalUrl?: T;
+                    document?: T;
+                    openInNewTab?: T;
+                  };
             };
       };
   reviewStatus?: T;
   sourceUrl?: T;
   sourceSnapshotFile?: T;
+  sourceReferences?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        snapshotFile?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "people-directory-page_select".
+ */
+export interface PeopleDirectoryPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  introduction?: T;
+  heroImage?: T;
+  legacyHeroImageUrl?: T;
+  heroImageAlt?: T;
+  metrics?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        description?: T;
+        id?: T;
+      };
+  reviewStatus?: T;
+  sourceReferences?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        snapshotFile?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "facilities-page_select".
+ */
+export interface FacilitiesPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  introduction?: T;
+  legacyHeroImageUrl?: T;
+  heroImageAlt?: T;
+  metrics?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        description?: T;
+        id?: T;
+      };
+  campusHighlights?:
+    | T
+    | {
+        title?: T;
+        category?: T;
+        description?: T;
+        legacyImageUrl?: T;
+        facts?:
+          | T
+          | {
+              label?: T;
+              value?: T;
+              id?: T;
+            };
+        features?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  partnerships?:
+    | T
+    | {
+        partner?: T;
+        mouDate?: T;
+        expiryDate?: T;
+        beneficiaries?: T;
+        domain?: T;
+        status?: T;
+        id?: T;
+      };
+  reviewStatus?: T;
+  sourceReferences?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        snapshotFile?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reference-content_select".
+ */
+export interface ReferenceContentSelect<T extends boolean = true> {
+  placementsPage?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        introduction?: T;
+        legacyHeroImageUrl?: T;
+        trainingIntroduction?: T;
+        committeeIntroduction?: T;
+        recordsIntroduction?: T;
+        metrics?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              note?: T;
+              id?: T;
+            };
+        recruiters?:
+          | T
+          | {
+              name?: T;
+              category?: T;
+              legacyLogoUrl?: T;
+              id?: T;
+            };
+        trainingPrograms?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        policies?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              id?: T;
+            };
+        committeeMembers?:
+          | T
+          | {
+              name?: T;
+              role?: T;
+              unit?: T;
+              group?: T;
+              id?: T;
+            };
+        facultyCoordinators?:
+          | T
+          | {
+              name?: T;
+              branch?: T;
+              id?: T;
+            };
+        contact?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              phone?: T;
+              email?: T;
+            };
+      };
+  eventsPage?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        introduction?: T;
+        festivals?:
+          | T
+          | {
+              title?: T;
+              kind?: T;
+              date?: T;
+              place?: T;
+              description?: T;
+              items?:
+                | T
+                | {
+                    title?: T;
+                    description?: T;
+                    tag?: T;
+                    externalUrl?: T;
+                    id?: T;
+                  };
+              registrationNote?: T;
+              registrationEnabled?: T;
+              form?:
+                | T
+                | {
+                    label?: T;
+                    inputType?: T;
+                    validationNote?: T;
+                    choices?:
+                      | T
+                      | {
+                          label?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  societiesPage?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        introduction?: T;
+        metrics?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+      };
+  placements?: T;
+  events?: T;
+  societies?: T;
+  reviewStatus?: T;
+  sourceReferences?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        snapshotFile?: T;
+        id?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "virtual-tour-page_select".
+ */
+export interface VirtualTourPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  introduction?: T;
+  metrics?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        id?: T;
+      };
+  categories?:
+    | T
+    | {
+        key?: T;
+        label?: T;
+        id?: T;
+      };
+  locations?:
+    | T
+    | {
+        key?: T;
+        title?: T;
+        category?: T;
+        description?: T;
+        highlights?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        legacyImageUrl?: T;
+        legacyPanoramaUrl?: T;
+        mediaType?: T;
+        id?: T;
+      };
+  archiveCategories?:
+    | T
+    | {
+        key?: T;
+        name?: T;
+        shortName?: T;
+        description?: T;
+        count?: T;
+        legacyPreviewUrl?: T;
+        id?: T;
+      };
+  archivePhotos?:
+    | T
+    | {
+        key?: T;
+        title?: T;
+        description?: T;
+        categoryKey?: T;
+        categoryName?: T;
+        categoryShortName?: T;
+        resolution?: T;
+        legacyImageUrl?: T;
+        id?: T;
+      };
+  visitHeading?: T;
+  visitDescription?: T;
+  visitPath?: T;
+  reviewStatus?: T;
+  sourceReferences?:
+    | T
+    | {
+        label?: T;
+        snapshotFile?: T;
+        url?: T;
+        id?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

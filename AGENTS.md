@@ -19,7 +19,7 @@ Before making changes, read the sources that apply to the task:
 2. [`docs/AGENT_PREFERENCES.md`](docs/AGENT_PREFERENCES.md) for team collaboration preferences.
 3. [`docs/CODE_STYLE.md`](docs/CODE_STYLE.md) for repository coding conventions.
 4. [`docs/ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md) for accepted decisions relevant to the files being changed.
-5. A matching skill under `.agents/skills/`.
+5. A matching local skill under `.agents/skills/`, when installed.
 
 More specific repository instructions override general guidance when they conflict. User instructions for the current task override template defaults.
 
@@ -33,9 +33,24 @@ More specific repository instructions override general guidance when they confli
 - Keep the user involved in product behavior, architecture, scope changes, public interfaces, ownership boundaries, and destructive or difficult-to-reverse actions.
 - Ask when a missing decision would materially change the result. Continue through routine, reversible implementation details already authorized by the user.
 
+## Preserve an approved visual reference
+
+When the user asks to reproduce an existing website or page, treat that implementation as the visual specification.
+
+- Copy the reference component structure, HTML hierarchy, class names, CSS, section order, assets, responsive behavior, and interactions into the active frontend. Do not reinterpret, simplify, substitute, or redesign them.
+- Do not apply redesign principles, personal taste, or cleanup preferences to an approved reference. This rule applies when the user asks for an exact copy, a carbon copy, the same look, or equivalent wording.
+- Change only the boundaries required by this application. Replace React Router with Next.js routing, replace local or browser data with Payload data, and split server and client components where Next.js requires it.
+- Put a small adapter between Payload records and the copied component props. Do not reshape the presentation to make the data mapping easier.
+- If the reference needs content that Payload cannot store, add the field, migration, seed data, and source metadata. Do not omit the content or hardcode it in JSX.
+- If a reference control has no production workflow, preserve its appearance only in a truthful disabled state, or stop and ask how it should work. Do not silently remove it.
+- Get explicit user approval before any visual deviation. Existing implementation effort does not justify keeping a deviation.
+- Do not call a visual port complete because TypeScript, lint, tests, the build, or HTTP checks pass. Compare the copied source structure, styles, breakpoints, assets and interaction logic directly with the external reference.
+
+Follow the detailed contract in [`docs/FRONTEND_DESIGN_PORT.md`](docs/FRONTEND_DESIGN_PORT.md).
+
 ## Skills
 
-Skills live in `.agents/skills/<skill-name>/SKILL.md`. When a task matches a skill, read its complete `SKILL.md` before acting. Read linked references only when the skill routes the current task to them. Use the smallest set of skills that covers the request.
+Optional local skills live in the Git-ignored `.agents/skills/<skill-name>/SKILL.md`. When a task matches a skill, read its complete `SKILL.md` before acting. Read linked references only when the skill routes the current task to them. Use the smallest set of skills that covers the request.
 
 These workflows require deliberate user invocation or an unmistakable request for that workflow:
 
