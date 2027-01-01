@@ -157,8 +157,7 @@ export function AlumniSection({ section }: { section: Section }) {
                       </div>
 
                       <div className="text-blue-700 font-semibold text-sm sm:text-base tracking-tight mb-4">
-                        {t.role ? `${t.role} &bull; ` : ''}
-                        {t.major}
+                        {[t.role, t.major].filter(Boolean).join(' • ')}
                       </div>
 
                       <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">

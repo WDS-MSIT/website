@@ -274,7 +274,7 @@ function HeaderSearchDialogInner({
                       <Hash size={14} className="text-slate-400" /> Pages & Navigation
                     </h4>
                     <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-                      {pages.length} matches
+                      {pages.length} {pages.length === 1 ? 'match' : 'matches'}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
