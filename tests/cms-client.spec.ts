@@ -4,6 +4,17 @@ import { findLinkHref } from '@/frontend/components/CmsLink'
 import { findSafeHref, findSafeResourceUrl } from '@/frontend/data/urls'
 
 describe('public URL safety', () => {
+  it.each([
+    ['http://nptel.ac.in/', 'https://nptel.ac.in/'],
+    ['http://grievance.msit.in', 'https://grievance.msit.in/'],
+    ['http://library.msit.in/', 'https://sites.google.com/site/centrallibrarymaharajasurajmal/'],
+    ['http://library.msit.in/catalog', 'http://library.msit.in/catalog'],
+    ['https://nptel.ac.in/', 'https://nptel.ac.in/'],
+    ['http://example.org/', 'http://example.org/'],
+  ])('resolves the CMS destination %s', (externalUrl, expected) => {
+    expect(findLinkHref({ destinationType: 'external-url', externalUrl })).toBe(expected)
+  })
+
   it('rejects executable and protocol-relative destinations', () => {
     expect(findSafeHref('javascript:alert(1)')).toBeUndefined()
     expect(findSafeHref('//evil.example')).toBeUndefined()
