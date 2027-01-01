@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { load } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -467,11 +468,16 @@ export const seedPages = async (payload: Payload): Promise<void> => {
     readPageSeeds(),
     payload.find({
       collection: 'pages',
-      draft: true,
+      draft: false,
       limit: 1000,
       overrideAccess: true,
     }),
   ])
+  await publishSeedDrafts(payload, 'pages', { slug: { in: [
+    ...pages.map((item) => item.slug),
+    ...prototypePages.map((item) => item.slug),
+    teamPageSeed.slug,
+  ] } })
   const existingSlugs = new Set(existingPageResult.docs.map((page) => page.slug))
   let createdPages = 0
   let skippedPages = 0
@@ -485,7 +491,7 @@ export const seedPages = async (payload: Payload): Promise<void> => {
     await payload.create({
       collection: 'pages',
       data: {
-        _status: 'draft',
+        _status: 'published',
         content: page.content,
         legacyPath: page.legacyPath,
         reviewStatus: 'unreviewed',
@@ -494,7 +500,7 @@ export const seedPages = async (payload: Payload): Promise<void> => {
         sourceUrl: page.sourceUrl,
         title: page.title,
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     existingSlugs.add(page.slug)
@@ -502,12 +508,12 @@ export const seedPages = async (payload: Payload): Promise<void> => {
   }
 
   payload.logger.info(
-    `Seeded ${createdPages} page drafts; left ${skippedPages} existing pages unchanged`,
+    `Seeded ${createdPages} page records; left ${skippedPages} existing pages unchanged`,
   )
 
   const currentPages = await payload.find({
     collection: 'pages',
-    draft: true,
+    draft: false,
     limit: 0,
     overrideAccess: true,
     pagination: false,
@@ -542,7 +548,7 @@ export const seedPages = async (payload: Payload): Promise<void> => {
     await payload.update({
       collection: 'pages',
       id: page.id,
-      draft: true,
+      draft: false,
       overrideAccess: true,
       data: {
         referencePresentation: {
@@ -639,14 +645,14 @@ export const seedPages = async (payload: Payload): Promise<void> => {
           referencePresentation,
           summary: current.summary || meta.subtitle,
         },
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
     } else {
       const created = await payload.create({
         collection: 'pages',
         data: {
-          _status: 'draft',
+          _status: 'published',
           legacyPath: `/${entry.key}`,
           referencePresentation,
           reviewStatus: 'unreviewed',
@@ -656,7 +662,7 @@ export const seedPages = async (payload: Payload): Promise<void> => {
           summary: meta.subtitle,
           title: meta.title,
         },
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
       currentBySlug.set(entry.slug, created)
@@ -691,14 +697,14 @@ export const seedPages = async (payload: Payload): Promise<void> => {
           referencePresentation: teamReferencePresentation,
           summary: currentTeam.summary || teamPageSeed.summary,
         },
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
     } else {
       const createdTeam = await payload.create({
         collection: 'pages',
         data: {
-          _status: 'draft',
+          _status: 'published',
           legacyPath: teamPageSeed.legacyPath,
           referencePresentation: teamReferencePresentation,
           reviewStatus: 'unreviewed',
@@ -708,7 +714,7 @@ export const seedPages = async (payload: Payload): Promise<void> => {
           summary: teamPageSeed.summary,
           title: teamPageSeed.title,
         },
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
       currentBySlug.set(teamPageSeed.slug, createdTeam)

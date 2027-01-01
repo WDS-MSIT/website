@@ -3,7 +3,7 @@ import type { Payload } from 'payload'
 export const seedPeopleDirectoryPage = async (payload: Payload): Promise<void> => {
   const existing = await payload.findGlobal({
     slug: 'people-directory-page',
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
 
@@ -15,7 +15,7 @@ export const seedPeopleDirectoryPage = async (payload: Payload): Promise<void> =
   await payload.updateGlobal({
     slug: 'people-directory-page',
     data: {
-      _status: 'draft',
+      _status: 'published',
       eyebrow: 'Institute directory',
       heading: 'Faculty & Staff',
       heroImageAlt: 'Tree-lined avenue beside the MSIT academic blocks in New Delhi',
@@ -56,9 +56,9 @@ export const seedPeopleDirectoryPage = async (payload: Payload): Promise<void> =
         },
       ],
     },
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
 
-  payload.logger.info('Seeded draft people directory page')
+  payload.logger.info('Published people directory page')
 }

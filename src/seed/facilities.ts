@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { load } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -353,20 +354,21 @@ export const seedFacilities = async (payload: Payload): Promise<void> => {
     const result = await payload.find({
       collection: 'departments',
       limit: 1,
-      draft: true,
+      draft: false,
       overrideAccess: true,
       where: { slug: { equals: slug } },
     })
     if (result.docs[0]?.id) departmentIds.set(slug, result.docs[0].id)
   }
   const seeds = await readFacilitySeeds()
+  await publishSeedDrafts(payload, 'facilities', { slug: { in: seeds.map((item) => item.slug) } })
   let created = 0
   let skipped = 0
   for (const facility of seeds) {
     const existing = await payload.find({
       collection: 'facilities',
       limit: 1,
-      draft: true,
+      draft: false,
       overrideAccess: true,
       where: { slug: { equals: facility.slug } },
     })
@@ -382,7 +384,7 @@ export const seedFacilities = async (payload: Payload): Promise<void> => {
     await payload.create({
       collection: 'facilities',
       data: {
-        _status: 'draft',
+        _status: 'published',
         department: facility.departmentSlug
           ? departmentIds.get(facility.departmentSlug)
           : undefined,
@@ -398,12 +400,12 @@ export const seedFacilities = async (payload: Payload): Promise<void> => {
         sourceUrl: facility.sourceUrl,
         type: facility.type,
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     created += 1
   }
   payload.logger.info(
-    `Seeded ${created} facility drafts; left ${skipped} existing records unchanged`,
+    `Seeded ${created} facility records; left ${skipped} existing records unchanged`,
   )
 }

@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { load, type CheerioAPI } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -434,12 +435,13 @@ export const seedCommittees = async (payload: Payload): Promise<void> => {
     readCommitteeSeeds(),
     payload.find({
       collection: 'people',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
     }),
   ])
+  await publishSeedDrafts(payload, 'committees', { slug: { in: seeds.map((item) => item.slug) } })
   const people = new Map<string, { id: number; student: boolean }[]>()
 
   for (const person of peopleResult.docs) {
@@ -454,7 +456,7 @@ export const seedCommittees = async (payload: Payload): Promise<void> => {
   for (const committee of seeds) {
     const existing = await payload.find({
       collection: 'committees',
-      draft: true,
+      draft: false,
       limit: 1,
       overrideAccess: true,
       where: { slug: { equals: committee.slug } },
@@ -475,20 +477,25 @@ export const seedCommittees = async (payload: Payload): Promise<void> => {
 
     await payload.create({
       collection: 'committees',
-      data: { ...committee, members, _status: 'draft' },
-      draft: true,
+      data: {
+        ...committee,
+        members,
+        reviewStatus: 'unreviewed',
+        _status: 'published',
+      },
+      draft: false,
       overrideAccess: true,
     })
     created += 1
   }
 
   payload.logger.info(
-    `Seeded ${created} committee drafts; left ${skipped} existing records unchanged`,
+    `Seeded ${created} committee records; left ${skipped} existing records unchanged`,
   )
 
   const committees = await payload.find({
     collection: 'committees',
-    draft: true,
+    draft: false,
     limit: 0,
     overrideAccess: true,
     pagination: false,
@@ -521,7 +528,7 @@ export const seedCommittees = async (payload: Payload): Promise<void> => {
         reviewStatus: 'unreviewed',
         subtitle: reference.subtitle,
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     enriched += 1

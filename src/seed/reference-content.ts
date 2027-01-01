@@ -39,7 +39,7 @@ export const seedReferenceContent = async (payload: Payload): Promise<void> => {
   await payload.updateGlobal({
     slug: 'reference-content',
     data: {
-      _status: 'draft',
+      _status: 'published',
       eventsPage: {
         eyebrow: 'Campus life',
         heading: 'Events and festivals',
@@ -285,7 +285,7 @@ export const seedReferenceContent = async (payload: Payload): Promise<void> => {
         },
       ],
     },
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
   payload.logger.info('Seeded reference content backlog')

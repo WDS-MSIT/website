@@ -12,7 +12,7 @@ const partnershipStatus = (status: string): 'active' | 'in-process' =>
 export const seedFacilitiesPage = async (payload: Payload): Promise<void> => {
   const existing = await payload.findGlobal({
     slug: 'facilities-page',
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
   if (existing.heading) {
@@ -23,7 +23,7 @@ export const seedFacilitiesPage = async (payload: Payload): Promise<void> => {
   await payload.updateGlobal({
     slug: 'facilities-page',
     data: {
-      _status: 'draft',
+      _status: 'published',
       eyebrow: 'Campus facilities and academic laboratories',
       heading: 'State-of-the-art campus facilities and labs',
       introduction:
@@ -225,8 +225,8 @@ export const seedFacilitiesPage = async (payload: Payload): Promise<void> => {
       reviewStatus: 'unreviewed',
       sourceReferences: [source],
     },
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
-  payload.logger.info('Seeded draft facilities page')
+  payload.logger.info('Published facilities page')
 }

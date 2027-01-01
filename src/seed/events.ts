@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { createHash } from 'crypto'
 import { load } from 'cheerio'
 import { readFile } from 'fs/promises'
@@ -514,21 +515,21 @@ export const seedEvents = async (payload: Payload): Promise<void> => {
     readEventSeeds(),
     payload.find({
       collection: 'departments',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
     }),
     payload.find({
       collection: 'societies',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
     }),
     payload.find({
       collection: 'events',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
@@ -539,6 +540,7 @@ export const seedEvents = async (payload: Payload): Promise<void> => {
 
   const departmentIds = new Map(departmentResult.docs.map((item) => [item.slug, item.id]))
   const societyIds = new Map(societyResult.docs.map((item) => [item.slug, item.id]))
+  await publishSeedDrafts(payload, 'events', { slug: { in: seeds.map((item) => item.slug) } })
   const existingSlugs = new Set(existingEventResult.docs.map((event) => event.slug))
   let created = 0
   let skipped = 0
@@ -552,7 +554,7 @@ export const seedEvents = async (payload: Payload): Promise<void> => {
     await payload.create({
       collection: 'events',
       data: {
-        _status: 'draft',
+        _status: 'published',
         allDay: seed.allDay,
         deliveryMode: seed.deliveryMode,
         departments: seed.departmentSlugs.flatMap((slug) => {
@@ -579,12 +581,12 @@ export const seedEvents = async (payload: Payload): Promise<void> => {
         title: seed.title,
         venue: seed.venue,
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     existingSlugs.add(seed.slug)
     created += 1
   }
 
-  payload.logger.info(`Seeded ${created} event drafts; left ${skipped} existing events unchanged`)
+  payload.logger.info(`Seeded ${created} event records; left ${skipped} existing events unchanged`)
 }

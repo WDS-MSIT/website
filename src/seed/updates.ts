@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { createHash } from 'crypto'
 import { load } from 'cheerio'
 import { readFile } from 'fs/promises'
@@ -302,11 +303,15 @@ export const seedUpdates = async (payload: Payload): Promise<void> => {
     readUpdateSeeds(),
     payload.find({
       collection: 'updates',
-      draft: true,
+      draft: false,
       limit: 1000,
       overrideAccess: true,
     }),
   ])
+  await publishSeedDrafts(payload, 'updates', { slug: { in: [
+    ...updates.map((item) => item.slug),
+    ...Object.entries(referenceNewsArticles).map(([id, article]) => slugify(article.title) || `reference-update-${id}`),
+  ] } })
   const existingUpdates = new Set(existingUpdateResult.docs.map((update) => update.slug))
   let createdUpdates = 0
   let skippedUpdates = 0
@@ -320,7 +325,7 @@ export const seedUpdates = async (payload: Payload): Promise<void> => {
     await payload.create({
       collection: 'updates',
       data: {
-        _status: 'draft',
+        _status: 'published',
         body: update.body,
         externalLink: update.externalLink,
         featured: false,
@@ -333,7 +338,7 @@ export const seedUpdates = async (payload: Payload): Promise<void> => {
         title: update.title,
         type: update.type,
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     existingUpdates.add(update.slug)
@@ -341,12 +346,12 @@ export const seedUpdates = async (payload: Payload): Promise<void> => {
   }
 
   payload.logger.info(
-    `Seeded ${createdUpdates} update drafts; left ${skippedUpdates} existing updates unchanged`,
+    `Seeded ${createdUpdates} update records; left ${skippedUpdates} existing updates unchanged`,
   )
 
   const currentResult = await payload.find({
     collection: 'updates',
-    draft: true,
+    draft: false,
     limit: 0,
     overrideAccess: true,
     pagination: false,
@@ -379,7 +384,7 @@ export const seedUpdates = async (payload: Payload): Promise<void> => {
       }
     }
     const data = {
-      _status: 'draft' as const,
+      _status: 'published' as const,
       contentSections: readReferenceArticle(article),
       excerpt: article.summary,
       legacyAttachments,
@@ -398,14 +403,14 @@ export const seedUpdates = async (payload: Payload): Promise<void> => {
         id: current.id,
         collection: 'updates',
         data,
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
     } else {
       const created = await payload.create({
         collection: 'updates',
         data: { ...data, featured: false, slug },
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
       currentBySlug.set(slug, created)

@@ -216,7 +216,7 @@ Reference claims may be imported only as CMS records with an explicit source and
 
 ### Subsequent pages
 
-Run the full seeded application for visual and route reconciliation, then audit legacy-path redirect coverage before treating the port as complete.
+Run the full seeded application for visual and route reconciliation, then audit legacy-path redirect coverage before treating the port as complete. See [`docs/FRONTEND_CODE_AUDIT.md`](FRONTEND_CODE_AUDIT.md) for the static code-smell and technical-debt inventory identified across `src/app/(frontend)/` and `src/frontend/`.
 
 ## Known reference inconsistencies
 

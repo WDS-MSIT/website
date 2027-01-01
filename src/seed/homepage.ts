@@ -311,7 +311,7 @@ export const seedHomepage = async (payload: Payload): Promise<void> => {
   const { programmeOrder, ...homepage } = await readHomepageSeed()
   const existing = await payload.findGlobal({
     slug: 'homepage',
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
 
@@ -323,7 +323,7 @@ export const seedHomepage = async (payload: Payload): Promise<void> => {
     ) {
       await payload.updateGlobal({
         slug: 'homepage',
-        draft: true,
+        draft: false,
         overrideAccess: true,
         data: { alumniSection: homepage.alumniSection },
       })
@@ -334,10 +334,10 @@ export const seedHomepage = async (payload: Payload): Promise<void> => {
         data: {
           campusTour: homepage.campusTour,
         },
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
-      payload.logger.info('Added the missing draft homepage campus storytelling section')
+      payload.logger.info('Added the missing homepage campus storytelling section')
       return
     }
 
@@ -356,10 +356,10 @@ export const seedHomepage = async (payload: Payload): Promise<void> => {
           placementsSection: homepage.placementsSection,
           sourceReferences,
         },
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
-      payload.logger.info('Added the missing draft homepage placement section')
+      payload.logger.info('Added the missing homepage placement section')
       return
     }
 
@@ -390,16 +390,16 @@ export const seedHomepage = async (payload: Payload): Promise<void> => {
     slug: 'homepage',
     data: {
       ...homepage,
-      _status: 'draft',
+      _status: 'published',
       programmesSection: {
         ...homepage.programmesSection,
         selectedProgrammes,
       },
       reviewStatus: 'unreviewed',
     },
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
 
-  payload.logger.info('Seeded draft homepage')
+  payload.logger.info('Published homepage')
 }

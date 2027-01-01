@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { load, type CheerioAPI } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -699,20 +700,21 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
     readPeopleSeeds(),
     payload.find({
       collection: 'departments',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
     }),
     payload.find({
       collection: 'people',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
     }),
   ])
   const departmentIds = new Map(departmentsResult.docs.map((item) => [item.slug, item.id]))
+  await publishSeedDrafts(payload, 'people', { slug: { in: seeds.map((item) => item.slug) } })
   const existingSlugs = new Set(existingResult.docs.map((item) => item.slug))
   const vidwanCounts = new Map<string, number>()
 
@@ -757,7 +759,7 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
     await payload.create({
       collection: 'people',
       data: {
-        _status: 'draft',
+        _status: 'published',
         biography: person.biography,
         departments,
         email: person.email,
@@ -776,7 +778,7 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
         vidwanId:
           person.vidwanId && !duplicateVidwanIds.has(person.vidwanId) ? person.vidwanId : undefined,
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     existingSlugs.add(person.slug)
@@ -789,7 +791,7 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
     )
   }
 
-  payload.logger.info(`Seeded ${created} people drafts; left ${skipped} existing records unchanged`)
+  payload.logger.info(`Seeded ${created} people records; left ${skipped} existing records unchanged`)
 
   const normalizeName = (value: string): string =>
     value
@@ -802,7 +804,7 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
   )
   const allPeopleResult = await payload.find({
     collection: 'people',
-    draft: true,
+    draft: false,
     limit: 0,
     overrideAccess: true,
     pagination: false,
@@ -852,7 +854,7 @@ export const seedPeople = async (payload: Payload): Promise<void> => {
           },
         ],
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     enriched += 1

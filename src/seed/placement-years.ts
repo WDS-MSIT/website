@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { load } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -103,12 +104,13 @@ export const seedPlacementYears = async (payload: Payload): Promise<void> => {
     readPlacementYearSeeds(),
     payload.find({
       collection: 'placement-years',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
     }),
   ])
+  await publishSeedDrafts(payload, 'placement-years', { year: { in: seeds.map((item) => item.year) } })
   const existingYears = new Set(existingResult.docs.map((item) => item.year))
   let created = 0
   let skipped = 0
@@ -124,7 +126,7 @@ export const seedPlacementYears = async (payload: Payload): Promise<void> => {
     await payload.create({
       collection: 'placement-years',
       data: {
-        _status: 'draft',
+        _status: 'published',
         averagePackageLpa: seed.averagePackageLpa,
         highestPackageLpa: seed.highestPackageLpa,
         legacyEvidence: seed.legacyEvidence,
@@ -139,7 +141,7 @@ export const seedPlacementYears = async (payload: Payload): Promise<void> => {
           : undefined,
         year: seed.year,
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     existingYears.add(seed.year)
@@ -147,6 +149,6 @@ export const seedPlacementYears = async (payload: Payload): Promise<void> => {
   }
 
   payload.logger.info(
-    `Seeded ${created} placement-year drafts; left ${skipped} existing records unchanged`,
+    `Seeded ${created} placement-year records; left ${skipped} existing records unchanged`,
   )
 }

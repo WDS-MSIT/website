@@ -14,7 +14,7 @@ Payload CMS and Next.js foundation for the Maharaja Surajmal Institute of Techno
 1. Copy `.env.example` to `.env` and replace `PAYLOAD_SECRET` and the `SUPERADMIN_*` values.
 2. Install dependencies with `pnpm install`.
 3. Start PostgreSQL and MinIO with `docker compose up -d postgres minio minio-init`.
-4. Apply the migrations with `pnpm payload migrate`, then seed the bootstrap account and draft site content with `pnpm seed`.
+4. Apply the migrations with `pnpm payload migrate`, then seed the bootstrap account and published site content with `pnpm seed`.
 5. Start the app with `pnpm dev`.
 6. Open `http://localhost:3000/admin` and sign in with the seeded account.
 

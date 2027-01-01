@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { load, type CheerioAPI } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -1196,7 +1197,7 @@ const findPersonIds = async (
 ): Promise<{ faculty: Map<string, number[]>; students: Map<string, number[]> }> => {
   const result = await payload.find({
     collection: 'people',
-    draft: true,
+    draft: false,
     limit: 0,
     overrideAccess: true,
     pagination: false,
@@ -1237,6 +1238,7 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
     throw new Error('No society records could be parsed from society.html')
   }
 
+  await publishSeedDrafts(payload, 'societies', { slug: { in: seeds.map((item) => item.slug) } })
   const personIds = await findPersonIds(payload)
   const unresolved = new Set<string>()
   let created = 0
@@ -1246,7 +1248,7 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
   for (const seed of seeds) {
     const existing = await payload.find({
       collection: 'societies',
-      draft: true,
+      draft: false,
       limit: 1,
       overrideAccess: true,
       where: { slug: { equals: seed.slug } },
@@ -1285,7 +1287,7 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
       await payload.create({
         collection: 'societies',
         data: {
-          _status: 'draft',
+          _status: 'published',
           category: seed.category,
           ...(seed.contactEmails.length
             ? { contact: { emails: seed.contactEmails.map((email) => ({ email })) } }
@@ -1307,7 +1309,7 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
           sourceUrl: seed.sourceUrl,
           studentLeaders,
         },
-        draft: true,
+        draft: false,
         overrideAccess: true,
       })
       created += 1
@@ -1320,7 +1322,7 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
   }
 
   payload.logger.info(
-    `Seeded ${created} society drafts; left ${skipped} existing records unchanged`,
+    `Seeded ${created} society records; left ${skipped} existing records unchanged`,
   )
 
   if (unresolved.size) {
@@ -1333,7 +1335,7 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
 
   const allSocieties = await payload.find({
     collection: 'societies',
-    draft: true,
+    draft: false,
     limit: 0,
     overrideAccess: true,
     pagination: false,
@@ -1361,7 +1363,7 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
         await payload.update({
           collection: 'societies',
           id: society.id,
-          draft: true,
+          draft: false,
           overrideAccess: true,
           data: directoryData,
         })
@@ -1539,7 +1541,7 @@ export const seedSocieties = async (payload: Payload): Promise<void> => {
           title: item.title,
         })),
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     enriched += 1

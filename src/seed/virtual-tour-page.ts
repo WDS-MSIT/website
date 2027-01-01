@@ -6,7 +6,7 @@ import { tourCategories, tourLocations, tourStats } from '@/seed/reference-data/
 export const seedVirtualTourPage = async (payload: Payload): Promise<void> => {
   const existing = await payload.findGlobal({
     slug: 'virtual-tour-page',
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
   if (existing.heading) {
@@ -16,7 +16,7 @@ export const seedVirtualTourPage = async (payload: Payload): Promise<void> => {
   await payload.updateGlobal({
     slug: 'virtual-tour-page',
     data: {
-      _status: 'draft',
+      _status: 'published',
       archiveCategories: PHOTO_CATEGORIES.map((category) => ({
         count: category.count,
         description: category.desc,
@@ -69,7 +69,7 @@ export const seedVirtualTourPage = async (payload: Payload): Promise<void> => {
       visitHeading: 'Need a real guided campus visit?',
       visitPath: '/contact',
     },
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
   payload.logger.info(

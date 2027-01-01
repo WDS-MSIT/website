@@ -330,7 +330,7 @@ export const readSiteSettingsSeed = async (): Promise<SiteSettingsSeed> => {
 export const seedSiteSettings = async (payload: Payload): Promise<void> => {
   const existing = await payload.findGlobal({
     slug: 'site-settings',
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
 
@@ -344,12 +344,12 @@ export const seedSiteSettings = async (payload: Payload): Promise<void> => {
     slug: 'site-settings',
     data: {
       ...settings,
-      _status: 'draft',
+      _status: 'published',
       reviewStatus: 'unreviewed',
     },
-    draft: true,
+    draft: false,
     overrideAccess: true,
   })
 
-  payload.logger.info('Seeded draft site settings and navigation')
+  payload.logger.info('Published site settings and navigation')
 }

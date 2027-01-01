@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import type { Payload } from 'payload'
 
 type DepartmentSeed = {
@@ -87,6 +88,7 @@ const departments: DepartmentSeed[] = [
 ]
 
 export const seedDepartments = async (payload: Payload): Promise<void> => {
+  await publishSeedDrafts(payload, 'departments', { slug: { in: departments.map((item) => item.slug) } })
   for (const department of departments) {
     const existing = await payload.find({
       collection: 'departments',
@@ -107,7 +109,7 @@ export const seedDepartments = async (payload: Payload): Promise<void> => {
     await payload.create({
       collection: 'departments',
       data: {
-        _status: 'draft',
+        _status: 'published',
         code: department.code,
         legacyPath: department.legacyPath,
         missions: department.missions.map((statement) => ({ statement })),
@@ -117,10 +119,10 @@ export const seedDepartments = async (payload: Payload): Promise<void> => {
         sortOrder: department.sortOrder,
         vision: department.vision,
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
 
-    payload.logger.info(`Seeded draft department ${department.name}`)
+    payload.logger.info(`Published department ${department.name}`)
   }
 }

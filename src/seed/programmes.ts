@@ -1,3 +1,4 @@
+import { publishSeedDrafts } from '@/seed/publish-seed-drafts'
 import { load, type CheerioAPI } from 'cheerio'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -397,20 +398,21 @@ export const seedProgrammes = async (payload: Payload): Promise<void> => {
     readProgrammeSeeds(),
     payload.find({
       collection: 'departments',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
     }),
     payload.find({
       collection: 'programmes',
-      draft: true,
+      draft: false,
       limit: 0,
       overrideAccess: true,
       pagination: false,
     }),
   ])
   const departmentIds = new Map(departmentResult.docs.map((item) => [item.slug, item.id]))
+  await publishSeedDrafts(payload, 'programmes', { slug: { in: seeds.map((item) => item.slug) } })
   const existingSlugs = new Set(existingProgrammeResult.docs.map((item) => item.slug))
   let created = 0
   let skipped = 0
@@ -427,7 +429,7 @@ export const seedProgrammes = async (payload: Payload): Promise<void> => {
     await payload.create({
       collection: 'programmes',
       data: {
-        _status: 'draft',
+        _status: 'published',
         accreditations: seed.accredited
           ? [
               {
@@ -485,7 +487,7 @@ export const seedProgrammes = async (payload: Payload): Promise<void> => {
         sourceSnapshotFile: `docs/references/snapshot/pages/${seed.file}`,
         sourceUrl: absoluteLegacyUrl(seed.legacyPath),
       },
-      draft: true,
+      draft: false,
       overrideAccess: true,
     })
     existingSlugs.add(seed.slug)
@@ -493,6 +495,6 @@ export const seedProgrammes = async (payload: Payload): Promise<void> => {
   }
 
   payload.logger.info(
-    `Seeded ${created} programme drafts; left ${skipped} existing programmes unchanged`,
+    `Seeded ${created} programme records; left ${skipped} existing programmes unchanged`,
   )
 }
